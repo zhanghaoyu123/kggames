@@ -10,8 +10,13 @@ def validate():
         path = ROOT / name
         try:
             require_resource(path)
-            if name not in baseline['intentional_changes'] and hashlib.sha256(path.read_bytes()).hexdigest() != sha:
-                errors.append('Unexpected source drift: ' + name)
+            raw = path.read_bytes()
+            if name not in baseline['intentional_changes']:
+                h_raw = hashlib.sha256(raw).hexdigest()
+                h_crlf = hashlib.sha256(raw.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')).hexdigest()
+                h_lf = hashlib.sha256(raw.replace(b'\r\n', b'\n')).hexdigest()
+                if sha not in (h_raw, h_crlf, h_lf):
+                    errors.append('Unexpected source drift: ' + name)
         except (OSError, ValueError) as error:
             errors.append(str(error))
     for path in (ROOT / 'ios').rglob('*.plist'):

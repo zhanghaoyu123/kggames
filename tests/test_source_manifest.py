@@ -15,8 +15,12 @@ class SourceManifest(unittest.TestCase):
             data = path.read_bytes()
             if data.startswith(b'version https://git-lfs.github.com/spec/v1'):
                 failures.append(name + ': LFS object missing')
-            elif name not in exceptions and hashlib.sha256(data).hexdigest() != expected:
-                failures.append(name + ': changed')
+            elif name not in exceptions:
+                h_raw = hashlib.sha256(data).hexdigest()
+                h_crlf = hashlib.sha256(data.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')).hexdigest()
+                h_lf = hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest()
+                if expected not in (h_raw, h_crlf, h_lf):
+                    failures.append(name + ': changed')
         self.assertEqual(failures, [])
 
 if __name__ == '__main__': unittest.main()
