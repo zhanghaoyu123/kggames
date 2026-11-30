@@ -1,0 +1,32 @@
+# Unsigned build only. Native compilation has not yet been run on macOS.
+# Configure a private Creator installer URL and SHA256 as encrypted environment variables.
+workflows:
+  ios-unsigned:
+    name: KG iOS v0.1.0 landscape unsigned validation
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      groups:
+        - kg_ios_build
+    scripts:
+      - name: Fetch Git LFS resources
+        script: |
+          git lfs install
+          git lfs pull
+      - name: Install pinned project tooling
+        script: |
+          python3 -m pip install Pillow==11.3.0
+          bundle install
+      - name: Prepare Creator from supplied installer
+        script: python3 tools/cloud-creator.py
+      - name: Test source and build inputs
+        script: |
+          python3 -m unittest discover -s tests -v
+          python3 tools/validate-ios.py
+          node tests/service.test.cjs
+      - name: Compile unsigned iOS application
+        script: python3 tools/build-ios.py --creator-exe "$HOME/kg-creator/CocosCreator.app/Contents/MacOS/CocosCreator" --unsigned --native-tests
+    artifacts:
+      - DerivedData/Build/Products/Release-iphoneos/*.app
+      - docs/IOS_VERIFICATION.json

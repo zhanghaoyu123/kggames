@@ -1,0 +1,24 @@
+{
+  "startScene": "2d2f792f-a40c-49bb-a189-ed176a246e49",
+  "title": "KGLandscape",
+  "platform": "web-mobile",
+  "debug": false,
+  "packageName": "com.kg.landscape.compare",
+  "template": "link",
+  "buildPath": "build",
+  "android": {
+    "packageName": "com.kg.landscape.compare",
+    "appABIs": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ],
+    "apiLevel": "27"
+  },
+  "apiLevel": 27,
+  "appABIs": [
+    "arm64-v8a",
+    "armeabi-v7a"
+  ],
+  "encryptJs": false,
+  "zipCompressJs": false
+}

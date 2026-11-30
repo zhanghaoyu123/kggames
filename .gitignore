@@ -1,0 +1,31 @@
+# Cocos generated files and machine-local state
+/library/
+/temp/
+/local/
+/build/
+/node_modules/
+.DS_Store
+Thumbs.db
+*.apk
+*.ipa
+*.aab
+
+# iOS build and credentials
+/ios/generated/
+/ios/Agent/Web/
+/ios/PlayerExport/
+/DerivedData/
+/output/
+.superpowers/
+__pycache__/
+*.pyc
+*.p12
+*.pfx
+*.mobileprovision
+*.keychain-db
+.env
+/DerivedDataTests/
+/Gemfile.lock
+/ios/ExportOptions.plist
+*.pem
+*.cer

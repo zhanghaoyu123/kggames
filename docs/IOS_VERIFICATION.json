@@ -1,0 +1,74 @@
+{
+  "version": "0.0.3",
+  "platform": "iOS",
+  "source_commit": "3941f68748f3870a74e3db7d3010b7f80cfbe488",
+  "date": "2026-10-29",
+  "source_manifest": "ios-source-baseline.json",
+  "source_checks": "passed",
+  "python_tests": "passed",
+  "javascript_behavior_tests": "Service iOS behavior: 4 scenarios passed",
+  "creator_web_export": "not_applicable",
+  "xcode_project_generation": "not_run",
+  "xcode_build": "not_run",
+  "native_xctest": "not_run",
+  "signed_ipa": "not_run",
+  "codemagic_build": "not_run",
+  "device_test": "not_run",
+  "reason": "Current execution environment is Windows; no macOS, Apple signing materials, or connected iPhone provided.",
+  "parity": [
+    {
+      "feature": "登录、大厅、游戏、回收",
+      "implementation": "横版 Cocos 业务文件按 SHA256 对照",
+      "verification": "源码对照通过；全部游戏的真机流程未验证"
+    },
+    {
+      "feature": "客服入口/未读",
+      "implementation": "保留原请求流程，增加 iOS openSupport: 桥接",
+      "verification": "4 个 JavaScript 行为场景通过"
+    },
+    {
+      "feature": "客服窗口",
+      "implementation": "WKWebView、返回游戏、失败说明、受控重试",
+      "verification": "代码已提供；UIKit/TLS/上传交互未真机验证"
+    },
+    {
+      "feature": "语音与文件",
+      "implementation": "可信来源麦克风系统授权、WKWebView 系统文件选择",
+      "verification": "拒绝/取消/后台恢复/网页兼容未真机验证"
+    },
+    {
+      "feature": "剪贴板和设备标识",
+      "implementation": "UIPasteboard、应用内持久 UUID",
+      "verification": "标识格式与安卓不同；原生执行未验证"
+    },
+    {
+      "feature": "代理 UID 回调",
+      "implementation": "沿用安卓现有 uid:0 语义，回引擎线程",
+      "verification": "原生调用未执行"
+    },
+    {
+      "feature": "相册保存",
+      "implementation": "沙箱文件校验和 Photos add-only 授权",
+      "verification": "权限拒绝、图片保存未真机验证"
+    },
+    {
+      "feature": "横竖屏",
+      "implementation": "iOS 16+ 几何方向请求；iOS 15 使用公开旋转回退",
+      "verification": "iOS 15 回退可能需要用户转动设备，尚未验证"
+    },
+    {
+      "feature": "防护 SDK",
+      "implementation": "当前两端基线均未集成，use_dun=false",
+      "verification": "不声明支持不可用 SDK"
+    },
+    {
+      "feature": "退出",
+      "implementation": "保留 Cocos 内返回/关闭流程；不执行进程退出",
+      "verification": "iOS 没有 Android 系统返回键，系统交互存在差异"
+    }
+  ],
+  "python_test_count": 10,
+  "python_syntax": "passed",
+  "javascript_syntax": "passed",
+  "review": "Manual source review; no native compiler available"
+}
