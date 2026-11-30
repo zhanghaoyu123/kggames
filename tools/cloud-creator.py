@@ -15,8 +15,11 @@ def main():
         installer = work / 'creator.download'
         # Do not print signed/private download URLs.
         try:
-            with urllib.request.urlopen(url, timeout=120) as response, installer.open('wb') as out:
-                shutil.copyfileobj(response, out)
+            subprocess.run(
+                ['curl', '-fL', '--silent', '--show-error', '--retry', '5', '--retry-delay', '5',
+                 '--connect-timeout', '30', '-C', '-', '-o', str(installer), url],
+                check=True,
+            )
         except Exception:
             raise SystemExit('Creator installer download failed; check the encrypted installer URL')
         digest_state = hashlib.sha256()
@@ -25,7 +28,7 @@ def main():
                 digest_state.update(chunk)
         digest = digest_state.hexdigest()
         if digest.lower() != expected.lower():
-            raise SystemExit('Creator installer SHA256 mismatch')
+            raise SystemExit(f'Creator installer SHA256 mismatch (size={installer.stat().st_size}, got={digest})')
         if zipfile.is_zipfile(installer):
             subprocess.run(['ditto', '-x', '-k', str(installer), str(work / 'unpacked')], check=True)
             apps = list((work / 'unpacked').rglob('CocosCreator.app'))
