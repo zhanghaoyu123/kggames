@@ -68,7 +68,8 @@ def main():
     output = ROOT / 'output'
     output.mkdir(exist_ok=True)
     command = ['xcodebuild', '-project', project, '-scheme', scheme, '-configuration', args.configuration,
-               '-destination', 'generic/platform=iOS', '-derivedDataPath', ROOT / 'DerivedData']
+               '-destination', 'generic/platform=iOS', '-derivedDataPath', ROOT / 'DerivedData',
+               'IPHONEOS_DEPLOYMENT_TARGET=15.0']
     if args.unsigned:
         run(command + ['build', 'CODE_SIGNING_ALLOWED=NO'])
         print('Unsigned build completed; it cannot be installed on an iPhone.')
