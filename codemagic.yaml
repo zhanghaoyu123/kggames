@@ -27,14 +27,18 @@ workflows:
           node tests/service.test.cjs
       - name: Compile unsigned iOS application
         script: |
-          if ! command -v python2 >/dev/null 2>&1; then
+          if [ ! -x /Library/Frameworks/Python.framework/Versions/2.7/bin/python2.7 ]; then
             curl -fL --retry 3 -o /tmp/python-2.7.18.pkg https://www.python.org/ftp/python/2.7.18/python-2.7.18-macosx10.9.pkg
             sudo installer -pkg /tmp/python-2.7.18.pkg -target /
           fi
-          mkdir -p "$HOME/py2bin"
-          ln -sf /Library/Frameworks/Python.framework/Versions/2.7/bin/python2.7 "$HOME/py2bin/python"
-          ln -sf /Library/Frameworks/Python.framework/Versions/2.7/bin/python2.7 "$HOME/py2bin/python2"
-          PATH="$HOME/py2bin:$PATH" python3 tools/build-ios.py --creator-exe "$HOME/kg-creator/CocosCreator.app/Contents/MacOS/CocosCreator" --unsigned --native-tests
+          COCOS_BIN="$HOME/kg-creator/CocosCreator.app/Contents/Resources/cocos2d-x/tools/cocos2d-console/bin/cocos"
+          cat > "$COCOS_BIN" <<'EOF'
+          #!/bin/sh
+          DIR="$( cd "$( dirname "$0" )" && pwd )"
+          exec /Library/Frameworks/Python.framework/Versions/2.7/bin/python2.7 "$DIR/cocos.py" "$@"
+          EOF
+          chmod +x "$COCOS_BIN"
+          python3 tools/build-ios.py --creator-exe "$HOME/kg-creator/CocosCreator.app/Contents/MacOS/CocosCreator" --unsigned --native-tests
     artifacts:
       - DerivedData/Build/Products/Release-iphoneos/*.app
       - docs/IOS_VERIFICATION.json
