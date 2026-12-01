@@ -67,13 +67,17 @@ def main():
              '-derivedDataPath', ROOT / 'DerivedDataTests', 'test', 'CODE_SIGNING_ALLOWED=NO'])
     output = ROOT / 'output'
     output.mkdir(exist_ok=True)
-    command = ['xcodebuild', '-project', project, '-scheme', scheme, '-configuration', args.configuration,
+    if not agent and args.creator_exe:
+        cc_image = Path(args.creator_exe).resolve().parents[1] / 'Resources/cocos2d-x/cocos/platform/CCImage.cpp'
+        if cc_image.is_file():
+            text = cc_image.read_text('utf-8', errors='ignore')
+            if '#define CC_USE_WEBP             1' in text:
+                cc_image.write_text(text.replace('#define CC_USE_WEBP             1', '#define CC_USE_WEBP             0'), encoding='utf-8')
+            elif 'CC_USE_WEBP' in text and '#undef CC_USE_WEBP' not in text:
+                cc_image.write_text('#undef CC_USE_WEBP\n#define CC_USE_WEBP 0\n' + text, encoding='utf-8')
+    command = ['xcodebuild', '-quiet', '-project', project, '-scheme', scheme, '-configuration', args.configuration,
                '-destination', 'generic/platform=iOS', '-derivedDataPath', ROOT / 'DerivedData',
                'IPHONEOS_DEPLOYMENT_TARGET=15.0']
-    if not agent and args.creator_exe:
-        ext_libs = Path(args.creator_exe).resolve().parents[1] / 'Resources/cocos2d-x/external/ios/libs'
-        if (ext_libs / 'libwebp.a').is_file():
-            command.append(f'OTHER_LDFLAGS=$(inherited) -force_load "{ext_libs / "libwebp.a"}"')
     if args.unsigned:
         run(command + ['build', 'CODE_SIGNING_ALLOWED=NO'])
         print('Unsigned build completed; it cannot be installed on an iPhone.')
