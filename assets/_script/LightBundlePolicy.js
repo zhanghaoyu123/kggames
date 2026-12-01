@@ -1,6 +1,6 @@
 // Shared policy for the Creator 2.4.3 Android light client.
 exports.isEnabled = function (config, sys) {
-  return !!config.isHotupdate && !!sys.isNative && !sys.isBrowser && sys.os === sys.OS_ANDROID;
+  return !!config.isHotupdate && !!sys.isNative && !sys.isBrowser && (sys.os === sys.OS_ANDROID || sys.os === sys.OS_IOS);
 };
 exports.isVersion = function (value) {
   return typeof value === 'string' && /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(value);
@@ -58,6 +58,7 @@ exports.hasPayload = function (name, files) {
   return (name === 'Main' && files.isFileExist(folder + 'main.js')) || (name !== 'Main' && files.isFileExist(folder + 'config.light.json') && files.isFileExist(folder + 'index.light.js'));
 };
 exports.needsDownload = function (name, installed, remote, files, builtin, config) {
+  if (name === 'Main' && typeof cc !== 'undefined' && cc.sys && cc.sys.os === cc.sys.OS_IOS) return false;
   if (!exports.isVersion(remote)) return true;
   var manifest = exports.readManifest(name, files);
   if (name === 'Main' && !exports.hasPayload(name, files)) return exports.compareVersions(remote, builtin || '0.0.4') > 0;

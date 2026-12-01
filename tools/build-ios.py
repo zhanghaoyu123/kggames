@@ -15,6 +15,7 @@ def main():
     p.add_argument('--unsigned', action='store_true')
     p.add_argument('--skip-export', action='store_true')
     p.add_argument('--prepare-only', action='store_true')
+    p.add_argument('--full-bundle', action='store_true', help='Keep all 16 subgames inside the IPA (default strips them for hot-update)')
     p.add_argument('--native-tests', action='store_true', help='Run native policy/network XCTest on an available iPhone simulator')
     args = p.parse_args()
     if platform.system() != 'Darwin':
@@ -42,7 +43,10 @@ def main():
             shutil.rmtree(project)
         run(['bundle', 'exec', 'ruby', ROOT / 'tools/configure-project.rb', project, 'agent'])
     else:
-        run(['bundle', 'exec', sys.executable, ROOT / 'tools/prepare-ios-project.py', '--export-root', ROOT / 'build/jsb-link'])
+        prepare_cmd = ['bundle', 'exec', sys.executable, ROOT / 'tools/prepare-ios-project.py', '--export-root', ROOT / 'build/jsb-link']
+        if args.full_bundle:
+            prepare_cmd.append('--full-bundle')
+        run(prepare_cmd)
         projects = list((ROOT / 'build/jsb-link/frameworks/runtime-src/proj.ios_mac').glob('*.xcodeproj'))
         if len(projects) != 1:
             p.error('Expected one generated iOS project')

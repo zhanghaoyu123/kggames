@@ -53,20 +53,20 @@ var exp_Config = function () {
     this.appVersion = "0.1.0";
     this.server = {};
     for (var serverKey in r.out) this.server[serverKey] = r.out[serverKey];
-    this.isHotupdate = !!cc.sys.isNative && !cc.sys.isBrowser && cc.sys.os === cc.sys.OS_ANDROID; // v010 uses an isolated runtime; old v004 updates are rejected.
+    this.isHotupdate = !!cc.sys.isNative && !cc.sys.isBrowser && (cc.sys.os === cc.sys.OS_ANDROID || cc.sys.os === cc.sys.OS_IOS); // v010 uses an isolated runtime; old v004 updates are rejected.
     this.lightVariant = 'landscape';
     if (this.isHotupdate) this.server.hotUpd = 'https://kggame.w180.cn/kg-hotupdate/android/v0.1.0/' + this.lightVariant + '/';
     this.lightRuntime = 'kg-android-243-v010-light';
     this.lightBuiltinVersion = '0.1.146';
     this.lightBundleVersion = 'light';
     if (this.isHotupdate) this.server.hotUpd = 'https://kggame.w180.cn/kg-hotupdate/android/v0.1.0/landscape/';
-    if (this.isHotupdate) {
+    if (this.isHotupdate && cc.sys.os === cc.sys.OS_ANDROID) {
       try {
         var resourceOrigin = jsb.reflection.callStaticMethod('org/cocos2dx/javascript/KGHotUpdateVerifier', 'getResourceOrigin', '()Ljava/lang/String;');
         if (lightPolicy.validResourceOrigin(resourceOrigin, this.lightVariant)) this.server.hotUpd = resourceOrigin;
       } catch (_) { /* Older native bridges keep the isolated HTTPS default. */ }
     }
-    if (this.isHotupdate) {
+    if (this.isHotupdate && cc.sys.os === cc.sys.OS_ANDROID) {
       try {
         var gameOrigin = jsb.reflection.callStaticMethod('org/cocos2dx/javascript/KGHotUpdateVerifier', 'getGameOrigin', '()Ljava/lang/String;');
         if (validGameOrigin(gameOrigin)) {

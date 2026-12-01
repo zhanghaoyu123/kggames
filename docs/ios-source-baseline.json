@@ -18365,7 +18365,10 @@
   },
   "intentional_changes": [
     "assets/_script/Service.js",
-    "assets/_script/NativeMgr.js"
+    "assets/_script/NativeMgr.js",
+    "assets/_script/Config.js",
+    "assets/_script/LightBundlePolicy.js",
+    "assets/_script/HotUpdate.js"
   ],
   "verification": "Local source SHA256 recorded; Xcode and device tests not run.",
   "format_only_changes": [

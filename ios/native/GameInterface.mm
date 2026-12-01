@@ -2,6 +2,7 @@
 #import "KGSupportViewController.h"
 #import <UIKit/UIKit.h>
 #import <Photos/Photos.h>
+#import <CommonCrypto/CommonDigest.h>
 #include "cocos2d.h"
 #include "platform/CCApplication.h"
 #include "base/CCScheduler.h"
@@ -66,5 +67,35 @@ static void KGTip(NSString *message) {
         support.modalPresentationStyle = UIModalPresentationOverFullScreen;
         [root presentViewController:support animated:YES completion:nil];
     });
+}
++ (BOOL)verifyFile:(NSString *)path md5:(NSString *)expectedMd5 size:(NSString *)expectedSize {
+    if (!path.length || !expectedMd5.length || !expectedSize.length) return NO;
+    NSString *file = path.stringByStandardizingPath.stringByResolvingSymlinksInPath;
+    NSString *home = NSHomeDirectory().stringByResolvingSymlinksInPath;
+    if (![file hasPrefix:[home stringByAppendingString:@"/"]]) return NO;
+    NSDictionary *attrs = [NSFileManager.defaultManager attributesOfItemAtPath:file error:nil];
+    if (!attrs) return NO;
+    unsigned long long fileSize = [attrs fileSize];
+    if (![[NSString stringWithFormat:@"%llu", fileSize] isEqualToString:expectedSize]) return NO;
+    NSFileHandle *handle = [NSFileHandle fileHandleForReadingAtPath:file];
+    if (!handle) return NO;
+    CC_MD5_CTX ctx;
+    CC_MD5_Init(&ctx);
+    @try {
+        while (true) {
+            @autoreleasepool {
+                NSData *chunk = [handle readDataOfLength:65536];
+                if (!chunk.length) break;
+                CC_MD5_Update(&ctx, chunk.bytes, (CC_LONG)chunk.length);
+            }
+        }
+    } @finally {
+        [handle closeFile];
+    }
+    unsigned char digest[CC_MD5_DIGEST_LENGTH];
+    CC_MD5_Final(digest, &ctx);
+    NSMutableString *hex = [NSMutableString stringWithCapacity:CC_MD5_DIGEST_LENGTH * 2];
+    for (int i = 0; i < CC_MD5_DIGEST_LENGTH; i++) [hex appendFormat:@"%02x", digest[i]];
+    return [hex caseInsensitiveCompare:expectedMd5] == NSOrderedSame;
 }
 @end

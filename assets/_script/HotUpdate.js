@@ -9,6 +9,9 @@ function verifyFile(path, asset) {
   try {
     if (!asset || !/^[a-fA-F0-9]{32}$/.test(asset.md5) || !/^\d+$/.test(String(asset.size)) ||
         !jsb.reflection || typeof jsb.reflection.callStaticMethod !== 'function') return false;
+    if (typeof cc !== 'undefined' && cc.sys && cc.sys.os === cc.sys.OS_IOS) {
+      return jsb.reflection.callStaticMethod('GameInterface', 'verifyFile:md5:size:', path, asset.md5, String(asset.size)) === true;
+    }
     return jsb.reflection.callStaticMethod('org/cocos2dx/javascript/KGHotUpdateVerifier', 'verifyFile',
       '(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z', path, asset.md5, String(asset.size)) === true;
   } catch (_) { return false; }
