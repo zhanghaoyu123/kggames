@@ -70,6 +70,10 @@ def main():
     command = ['xcodebuild', '-project', project, '-scheme', scheme, '-configuration', args.configuration,
                '-destination', 'generic/platform=iOS', '-derivedDataPath', ROOT / 'DerivedData',
                'IPHONEOS_DEPLOYMENT_TARGET=15.0']
+    if not agent and args.creator_exe:
+        ext_libs = Path(args.creator_exe).resolve().parents[1] / 'Resources/cocos2d-x/external/ios/libs'
+        if (ext_libs / 'libwebp.a').is_file():
+            command.append(f'OTHER_LDFLAGS=$(inherited) -force_load "{ext_libs / "libwebp.a"}"')
     if args.unsigned:
         run(command + ['build', 'CODE_SIGNING_ALLOWED=NO'])
         print('Unsigned build completed; it cannot be installed on an iPhone.')
