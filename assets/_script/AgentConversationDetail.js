@@ -130,7 +130,7 @@ function screenSize(canvas){
  if(f&&f.width>0&&f.height>0){var ratio=Math.max(f.width,f.height)/Math.min(f.width,f.height);if(d.width>d.height)w=Math.max(w,Math.round(h*ratio));else h=Math.max(h,Math.round(w*ratio));}
  var safe=typeof cc.sys!=='undefined'&&cc.sys.getSafeAreaRect?cc.sys.getSafeAreaRect():null;
  // Cocos returns the safe rectangle in design coordinates, not frame pixels.
- if(safe&&v&&v.height>0&&safe.height>0&&safe.height<v.height){
+ if(!cc.sys.isNative&&safe&&v&&v.height>0&&safe.height>0&&safe.height<v.height){
   var origin=cc.view&&cc.view.getVisibleOrigin?cc.view.getVisibleOrigin():{x:0,y:0};
   var inset=Math.max(safe.y-origin.y,origin.y+v.height-safe.y-safe.height)*h/v.height;
   h=Math.max(h*.75,h-2*Math.max(0,inset));
@@ -151,14 +151,14 @@ function RuntimeView(options){
  this.root=rect('AgentConversationDetail',options.parent||canvas.node,w,h,0,0,cc.color(237,237,237));this.root.zIndex=3100;this.root.addComponent(cc.BlockInputEvents);
  var fullBg=rect('FullScreenBackdrop',this.root,w+40,h+600,0,0,cc.color(237,237,237));fullBg.zIndex=-10;
  rect('Header',this.root,w,160,0,h/2-80,cc.color(237,237,237));rect('HeaderDivider',this.root,w,1,0,g.headerBottom,cc.color(229,232,237));
- button('Back',this.root,'‹',72,80,-w/2+38,h/2-46,function(){self.handlers&&self.handlers.back();});
+ button('Back',this.root,'‹',88,88,-w/2+48,h/2-46,function(){self.handlers&&self.handlers.back();});
  this.avatar=rect('Avatar',this.root,72,72,-w/2+106,h/2-60,cc.color(241,233,248));this.initial=label('Initial',this.avatar,'',28,54,54,0,0);this.initial.node.color=cc.color(111,75,143);
  this.avatar.active=false;var nameWidth=w-184,left=-nameWidth/2;
  this.title=label('Nickname',this.root,'',36,nameWidth,48,0,h/2-42,false);this.title.node.color=cc.color(36,42,52);
  this.uid=label('Uid',this.root,'',26,nameWidth,34,0,h/2-89,false);this.uid.node.color=cc.color(119,130,145);
 
  this.paymentOrder=options.paymentOrder||null;this.qrButton=button('PaymentQr',this.root,'收款信息',136,46,w/2-82,h/2-140,function(){if(self.handlers)self.handlers.qrcode();});this.qrButton.node.active=false;
- this.retry=button('ChatMenu',this.root,'•••',72,72,w/2-44,h/2-46,function(){self.showChatMenu();});
+ this.retry=button('ChatMenu',this.root,'•••',88,88,w/2-48,h/2-46,function(){self.showChatMenu();});
  this.status=label('Status',this.root,'',24,w-32,34,0,h/2-133);this.status.node.color=cc.color(153,93,75);
  this.retryImage=button('RetryChatImage',this.root,'重试图片',160,42,w/2-90,h/2-136,function(){self.chooseChatImage();});this.retryImage.node.active=false;
  var sh=g.viewportHeight,cy=(g.viewportTop+g.viewportBottom)/2;this.scroll=node('Messages',this.root,w-24,sh,0,cy);var scroll=this.scroll.addComponent(cc.ScrollView);scroll.horizontal=false;scroll.vertical=true;var viewport=node('view',this.scroll,w-24,sh,0,0);viewport.addComponent(cc.Mask);this.content=node('content',viewport,w-24,sh,0,sh/2);this.content.anchorY=1;scroll.content=this.content;this.scrollView=scroll;

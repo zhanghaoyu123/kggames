@@ -21,7 +21,7 @@ if mode == 'player'
   assets = File.join(base, 'ios/KGAssets.xcassets')
   ref = project.files.find { |r| r.real_path.to_s == assets } || group.new_file(assets)
   target.resources_build_phase.add_file_reference(ref) unless target.resources_build_phase.files_references.include?(ref)
-  %w[WebKit Photos AVFoundation].each { |name| target.add_system_framework(name) }
+  %w[WebKit Photos PhotosUI AVFoundation].each { |name| target.add_system_framework(name) }
   target.build_configurations.each do |config|
     config.build_settings['HEADER_SEARCH_PATHS'] = Array(config.build_settings['HEADER_SEARCH_PATHS']) + ['$(inherited)', '$(SRCROOT)/ios/KG']
   end
@@ -72,8 +72,8 @@ target.build_configurations.each do |config|
   settings = config.build_settings
   settings['PRODUCT_BUNDLE_IDENTIFIER'] = ENV.fetch('IOS_BUNDLE_ID', mode == 'player' ? 'com.kg.landscape.ios' : 'com.kg.agent.ios')
   settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
-  settings['MARKETING_VERSION'] = '0.0.3'
-  settings['CURRENT_PROJECT_VERSION'] = '300'
+  settings['MARKETING_VERSION'] = '0.1.0'
+  settings['CURRENT_PROJECT_VERSION'] = '173'
   settings['ASSETCATALOG_COMPILER_APPICON_NAME'] = mode == 'player' ? 'KGAppIcon' : 'AppIcon'
   settings['ENABLE_BITCODE'] = 'NO'
   settings['TARGETED_DEVICE_FAMILY'] = '1,2'

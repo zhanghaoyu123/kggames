@@ -65,6 +65,7 @@ static void KGTip(NSString *message) {
         if ([root isKindOfClass:KGSupportViewController.class]) return;
         KGSupportViewController *support = [[KGSupportViewController alloc] initWithConfiguration:config];
         support.modalPresentationStyle = UIModalPresentationOverFullScreen;
+        support.modalPresentationCapturesStatusBarAppearance = YES;
         [root presentViewController:support animated:YES completion:nil];
     });
 }

@@ -6,13 +6,14 @@ var categories=[
  {label:'棋牌游戏',x:341,y:141,w:334,h:276,titleY:33},
  {label:'捕鱼游戏',x:341,y:-126,w:334,h:246,titleY:-220}
 ];
+exports.homeLayout=function(width){var art=width/1346;return {entryScale:art*.86,railX:width/2-84,railScale:1.12,activityX:-width/2+92};};
 exports.initialState=function(){return {page:'home',category:null};};
 exports.transition=function(state,action,index){
  if(action==='back'||action==='home')return exports.initialState();
  if(action==='category'&&typeof index==='number'&&index>=0&&index<4&&index%1===0)return {page:'category',category:index};
  return {page:state.page,category:state.category};
 };
-exports.activityLayout=function(count){var gap=count>1?Math.min(104,400/(count-1)):0,scale=count>=6?.52:count===5?.60:.64,ys=[];for(var i=0;i<count;i++)ys.push(20+(count-1)*gap/2-i*gap);return {scale:scale,ys:ys};};
+exports.activityLayout=function(count){var gap=count>1?Math.min(104,400/(count-1)):0,scale=count>=6?.60:count===5?.68:.74,ys=[];for(var i=0;i<count;i++)ys.push(20+(count-1)*gap/2-i*gap);return {scale:scale,ys:ys};};
 function arrangeActivities(hall){var a=hall._wideActivities;if(!a)return;var visible=a.children.filter(function(n){return n.active;}),layout=exports.activityLayout(visible.length);a.scale=layout.scale;visible.forEach(function(n,i){widgets(n);n.setPosition(0,layout.ys[i]/layout.scale);});}
 exports.grid=function(count){var cells=[];for(var i=0;i<count;i++)cells.push({x:-405+(i%4)*270,y:-120-Math.floor(i/4)*240});return cells;};
 exports.blockedLayer=function(name){return /^prefab\/recharge\/Withdrawal(?:Comfirm|Info)?$/.test(name);};
@@ -39,6 +40,15 @@ function sprite(parent,name,asset,x,y,w,h,quadrant){
   image.spriteFrame=new cc.SpriteFrame(texture,rect);node.setContentSize(w,h);if(name==='native-wide-background')require('./LandscapeViewport').cover(node);
  });return node;
 }
+function entryMask(n,w,h){var mask=n.addComponent(cc.Mask);mask._updateGraphics=function(){var g=this._graphics;if(!g)return;var left=-w/2+2,right=w/2-2,bottom=-h/2+11,top=h/2+2;g.clear(false);g.moveTo(left+7,bottom);g.lineTo(right-7,bottom);g.bezierCurveTo(right,bottom,right,bottom,right,bottom+7);g.lineTo(right,top-55);g.bezierCurveTo(right,top-21,70,top-11,30,top-15);g.lineTo(23,top-18);g.lineTo(0,top);g.lineTo(-23,top-18);g.lineTo(-30,top-15);g.bezierCurveTo(-70,top-11,left,top-21,left,top-55);g.lineTo(left,bottom+7);g.bezierCurveTo(left,bottom,left,bottom,left+7,bottom);g.close();if(cc.game.renderType===cc.game.RENDER_TYPE_CANVAS)g.stroke();else g.fill();};mask._updateGraphics();}
+exports.createHomeArtwork=function(parent){
+ var root=new cc.Node('home-art');parent.addChild(root);root.setContentSize(1346,756);
+ cc.resources.load('texture/landscape-v2/home',cc.Texture2D,function(error,texture){if(error||!cc.isValid(root))return;
+  categories.forEach(function(c,index){var w=c.w+6,h=c.h+24,n=new cc.Node('entry-art-'+index);root.addChild(n);n.setPosition(c.x,c.y);n.setContentSize(w,h);var art=new cc.Node('art');n.addChild(art);art.setContentSize(w,h);var image=art.addComponent(cc.Sprite);image.sizeMode=cc.Sprite.SizeMode.CUSTOM;image.spriteFrame=new cc.SpriteFrame(texture,cc.rect((c.x-w/2+673)*texture.width/1346,(378-c.y-h/2)*texture.height/756,w*texture.width/1346,h*texture.height/756));
+   // Creator 2.4.3 stencil follows the gold arch and gemstone rather than the crop rectangle.
+   entryMask(n,w,h);});
+ });return root;
+};
 function button(parent,name,title,x,y,w,h,callback,primary){
  var node=panel(parent,name,x,y,w,h,[18,25,40,primary?0:220],[0,0,0,0],9);
  if(primary)sprite(node,'gold-art','ui',0,0,w*1.05,h*1.25,2);
@@ -76,13 +86,13 @@ exports.apply=function(hall){
  hall.bottomBtn.active=false;hall.bannerPage.node.active=false;
  var skin=new cc.Node('landscape-v2');root.addChild(skin);skin.setSiblingIndex(0);skin.setContentSize(1346,756);
  panel(skin,'loading-stage',0,0,1346,756,[9,16,28],[0,0,0,0],1);
- var stage=sprite(skin,'secondary-art','stage',0,0,1346,756),home=sprite(skin,'home-art','home',0,0,1346,756);
+ var stage=sprite(skin,'secondary-art','stage',0,0,1346,756),home=exports.createHomeArtwork(skin);
  // One continuous, proportional scene; never place a second curtain behind it.
  var viewport=require('./LandscapeViewport').current(),extra=(viewport.width-1346)/2,artScale=viewport.width/1346;
- stage.scale=artScale;home.scale=artScale;home.y=12*(artScale-1)/.22;
- var cards=new cc.Node('category-cards');root.addChild(cards);cards.scale=artScale;cards.y=home.y;
+ var proportions=exports.homeLayout(viewport.width);stage.scale=artScale;home.scale=proportions.entryScale;home.y=12*(artScale-1)/.22;
+ var cards=new cc.Node('category-cards');root.addChild(cards);cards.scale=proportions.entryScale;cards.y=home.y;
  categories.forEach(function(c,index){
-  var hit=new cc.Node('category-'+index);cards.addChild(hit);hit.setPosition(c.x,c.y);hit.setContentSize(c.w,c.h);hit.addComponent(cc.Button);
+  var hit=new cc.Node('category-'+index);cards.addChild(hit);hit.setPosition(c.x,c.y);hit.setContentSize(c.w,c.h);hit.addComponent(cc.Button);entryMask(hit,c.w+6,c.h+24);
   hit.on('click',function(){hall.typeSelClick(index,true);});
   enhancements.animateCard(hall,hit,index,c.w,c.h);
   text(hit,'category-title-'+index,c.label,0,-c.h*.42,index<2?42:32,[255,247,218]);
@@ -112,15 +122,15 @@ exports.apply=function(hall){
  var hint=text(root,'game-scroll-hint','上下滑动查看更多游戏',0,-268,15,[214,205,182]);
  var layer=root.getChildByName('layer');place(layer,0,0);layer.setContentSize(1346,756);layer.setSiblingIndex(root.childrenCount-1);
  // Anchor controls independently of the proportional artwork.
- rail.x+=extra;
- if(extra>70){var activities=root.getChildByName('actity');activities.setPosition(-viewport.width/2+78,0);hall._wideActivities=activities;activities.getComponents(cc.Layout).forEach(function(l){l.enabled=false;});activities.setSiblingIndex(root.childrenCount-2);arrangeActivities(hall);}
+ rail.x=proportions.railX;rail.scale=proportions.railScale;
+ {var activities=root.getChildByName('actity');activities.setPosition(proportions.activityX,0);hall._wideActivities=activities;activities.getComponents(cc.Layout).forEach(function(l){l.enabled=false;});activities.setSiblingIndex(root.childrenCount-2);arrangeActivities(hall);}
 
  skin.getChildByName('logo').x-=extra;skin.getChildByName('logo-caption').x-=extra;
  hall._skin={home:home,stage:stage,cards:cards,titleRoot:heading,title:title,back:goBack,rail:rail,hint:hint};exports.home(hall);
 };
 exports.home=function(hall){
  if(!hall._skin)return;hall._landscapeNav=exports.transition(hall._landscapeNav,'home');
- hall._skin.home.active=true;hall._skin.cards.active=true;hall._skin.stage.active=false;hall._skin.titleRoot.active=false;hall._skin.back.active=false;
+ hall._skin.home.active=true;hall._skin.cards.active=true;hall._skin.stage.active=true;hall._skin.titleRoot.active=false;hall._skin.back.active=false;
  hall._skin.rail.active=true;hall._skin.hint.active=false;hall.rollNotice.active=false;hall.gameList.node.active=false;hall.btnTop.active=false;hall.node.getChildByName('actity').active=true;
  hall._skin.home.parent.getChildByName('logo').active=true;hall._skin.home.parent.getChildByName('logo-caption').active=true;
 };

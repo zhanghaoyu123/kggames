@@ -243,6 +243,7 @@ var exp_AgentTradeApi = function () {
     this._pending = null;
   }
   _ctor.prototype._clearPending = function (pending) {
+    if (pending.waitTimer) { this.clearTimeout(pending.waitTimer); pending.waitTimer=null; }
     if (pending.timer) {
       this.clearTimeout(pending.timer);
       pending.timer = null;
@@ -324,22 +325,20 @@ var exp_AgentTradeApi = function () {
         message: errorMessage("TIMEOUT")
       });
     }, this.timeoutMs);
-    var sent = false;
-    try {
-      sent = this.network.send(exports.MESSAGE, {
-        direction: "inbound",
-        request_id: requestId
-      }, false);
-    } catch (e) {
-      sent = false;
+    function sendWhenReady(){
+      if(pending.done||self._pending!==pending||self._generation!==generation)return;
+      if('socket' in self.network){
+        var socket=self.network.socket,ws=socket&&socket._socket&&socket._socket._ws;
+        if(!ws||ws.readyState!==1||('_kgAuthenticatedSocket' in self.network&&self.network._kgAuthenticatedSocket!==ws)){
+          pending.waitTimer=self.setTimeout(sendWhenReady,200);return;
+        }
+      }
+      pending.waitTimer=null;
+      var sent=false;
+      try{sent=self.network.send(exports.MESSAGE,{direction:'inbound',request_id:requestId},false);}catch(error){}
+      if(!sent)finish({ok:false,code:'SEND_FAILED',message:errorMessage('SEND_FAILED')});
     }
-    if (!sent) {
-      finish({
-        ok: false,
-        code: "SEND_FAILED",
-        message: errorMessage("SEND_FAILED")
-      });
-    }
+    sendWhenReady();
     return generation;
   };
   _ctor.prototype.destroy = function () {

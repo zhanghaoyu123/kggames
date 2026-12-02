@@ -63,7 +63,7 @@ var exp_NativeMgr = function () {
     if (cc.sys.os == cc.sys.OS_ANDROID && cc.sys.isNative) {
       jsb.reflection.callStaticMethod("org/cocos2dx/javascript/AppActivity", chatHint ? "setChatOrientation" : "setOrientation", "(Ljava/lang/String;)V", e);
     } else {
-      cc.sys.os == cc.sys.OS_IOS && cc.sys.isNative && jsb.reflection.callStaticMethod("AppController", "setOrientation:", e);
+      cc.sys.os == cc.sys.OS_IOS && cc.sys.isNative && jsb.reflection.callStaticMethod("AppController", chatHint ? "setChatOrientation:" : "setOrientation:", e);
     }
     var t = cc.view.getFrameSize();
     if ("V" == e) {

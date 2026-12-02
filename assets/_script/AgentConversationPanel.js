@@ -35,7 +35,7 @@ function button(name,parent,value,w,h,x,y,action){
  var back=name==='Back',refresh=name==='Refresh'||name==='Retry',send=name==='Send';
  var n=rect(name,parent,w,h,x,y,send?cc.color(35,87,170):cc.color(255,255,255)),b=n.addComponent(cc.Button);b.target=n;
  if(back){var g=n.getComponent(cc.Graphics);g.clear();g.strokeColor=cc.color(39,53,69);g.lineWidth=3;g.moveTo(5,10);g.lineTo(-5,0);g.lineTo(5,-10);g.stroke();}
- else {var t=label('Label',n,refresh?'刷新':value,refresh?23:22,w-10,h-4,0,0);t.node.color=send?cc.color(255,255,255):cc.color(35,87,170);}
+ else {var t=label('Label',n,refresh?'刷新':value,28,w-10,h-4,0,0);t.node.color=send?cc.color(255,255,255):cc.color(35,87,170);}
  n.on('click',action);return b;
 }
 function formatTime(seconds){var date=new Date(seconds*1000);if(!isFinite(date.getTime()))return '';function pad(x){return x<10?'0'+x:String(x);}var now=new Date();return date.toDateString()===now.toDateString()?pad(date.getHours())+':'+pad(date.getMinutes()):pad(date.getMonth()+1)+'/'+pad(date.getDate());}
@@ -46,30 +46,30 @@ function screenSize(canvas){
  if((w>h)!==(d.width>d.height)){w=d.width;h=d.height;}
  var f=cc.view&&typeof cc.view.getFrameSize==='function'?cc.view.getFrameSize():null;
  if(f&&f.width>0&&f.height>0){var ratio=Math.max(f.width,f.height)/Math.min(f.width,f.height);if(d.width>d.height)w=Math.max(w,Math.round(h*ratio));else h=Math.max(h,Math.round(w*ratio));}
- var safe=typeof cc.sys!=='undefined'&&cc.sys.getSafeAreaRect?cc.sys.getSafeAreaRect():null;
- // Cocos returns the safe rectangle in design coordinates, not frame pixels.
- if(safe&&v&&v.height>0&&safe.height>0&&safe.height<v.height){
-  var origin=cc.view&&cc.view.getVisibleOrigin?cc.view.getVisibleOrigin():{x:0,y:0};
-  var inset=Math.max(safe.y-origin.y,origin.y+v.height-safe.y-safe.height)*h/v.height;
-  h=Math.max(h*.75,h-2*Math.max(0,inset));
- }
+ var safe=typeof cc.sys!=='undefined'&&cc.sys.getSafeAreaRect?cc.sys.getSafeAreaRect():null;
+ // Cocos returns the safe rectangle in design coordinates, not frame pixels.
+ if(!cc.sys.isNative&&safe&&v&&v.height>0&&safe.height>0&&safe.height<v.height){
+  var origin=cc.view&&cc.view.getVisibleOrigin?cc.view.getVisibleOrigin():{x:0,y:0};
+  var inset=Math.max(safe.y-origin.y,origin.y+v.height-safe.y-safe.height)*h/v.height;
+  h=Math.max(h*.75,h-2*Math.max(0,inset));
+ }
  return {width:w,height:h};
 }
 function RuntimeView(options){
  this.options=options;this._destroyed=false;this._generation=0;this._handlers=null;
  var canvas=cc.Canvas.instance,parent=options.parent||canvas.node,design=screenSize(canvas),wide=design.width>design.height;
  var w=design.width,h=design.height;this.width=w;this.height=h;
- this.root=rect('AgentConversations',parent,w,h,0,0,cc.color(255,255,255));var fullBg=rect('FullScreenBackdrop',this.root,w+40,h+600,0,0,cc.color(255,255,255));fullBg.zIndex=-10;rect('HeaderBg',this.root,w,88,0,h/2-44,cc.color(237,237,237));rect('HeaderDivider',this.root,w,1,0,h/2-88,cc.color(220,220,220));this.root.zIndex=3000;this.root.addComponent(cc.BlockInputEvents);
- var self=this;label('Title',this.root,'消息中心',36,w-220,56,20,h/2-44,cc.color(25,25,25),true);
- this.back=button('Back',this.root,'‹',64,64,-w/2+38,h/2-44,function(){self._handlers&&self._handlers.back();});
- this.refresh=button('Refresh',this.root,'刷新',88,56,w/2-58,h/2-44,function(){self._handlers&&self._handlers.refresh();});
- this.status=label('Status',this.root,'',14,w-32,26,0,h/2-102,cc.color(135,76,76));
+ this.root=rect('AgentConversations',parent,w,h,0,0,cc.color(255,255,255));var fullBg=rect('FullScreenBackdrop',this.root,w+40,h+600,0,0,cc.color(255,255,255));fullBg.zIndex=-10;rect('HeaderBg',this.root,w,104,0,h/2-52,cc.color(237,237,237));rect('HeaderDivider',this.root,w,1,0,h/2-104,cc.color(220,220,220));this.root.zIndex=3000;this.root.addComponent(cc.BlockInputEvents);
+ var self=this;label('Title',this.root,'消息中心',36,w-220,56,20,h/2-52,cc.color(25,25,25),true);
+ this.back=button('Back',this.root,'‹',88,88,-w/2+48,h/2-52,function(){self._handlers&&self._handlers.back();});
+ this.refresh=button('Refresh',this.root,'刷新',112,80,w/2-64,h/2-52,function(){self._handlers&&self._handlers.refresh();});
+ this.status=label('Status',this.root,'',26,w-32,42,0,h/2-132,cc.color(135,76,76));
  this.creditBanner=rect('CreditNoticeBanner',this.root,w-32,44,0,h/2-112,cc.color(235,250,242));this.creditBanner.active=false;
  this.creditBannerLabel=label('CreditNoticeText',this.creditBanner,'',20,w-56,32,0,0,cc.color(7,154,78));
- var sh=h-186;this.scroll=node('Conversations',this.root,w-24,sh,0,-23);var scroll=this.scroll.addComponent(cc.ScrollView);scroll.horizontal=false;scroll.vertical=true;
+ var sh=h-246;this.scroll=node('Conversations',this.root,w-24,sh,0,-35);var scroll=this.scroll.addComponent(cc.ScrollView);scroll.horizontal=false;scroll.vertical=true;
  var viewport=node('view',this.scroll,w-24,sh,0,0);viewport.addComponent(cc.Mask);
  this.content=node('content',viewport,w-24,sh,0,sh/2);this.content.anchorY=1;scroll.content=this.content;
- this.more=button('More',this.root,'加载更多',160,44,0,-h/2+35,function(){self._handlers&&self._handlers.more();});
+ this.more=button('More',this.root,'加载更多',210,80,0,-h/2+46,function(){self._handlers&&self._handlers.more();});
  try{var nav;try{nav=require('NativeBackNavigation');}catch(ignore){nav=require('./NativeBackNavigation');}this._releaseNativeBack=nav.register(this.root,function(){if(self._handlers)self._handlers.back();return true;});}catch(ignore){}
  this._loadAvatar=options.loadAvatar||function(url,done){cc.loader.load({url:url,type:'png'},done);};
 }
@@ -98,8 +98,8 @@ RuntimeView.prototype.render=function(state){
  if(this.options.onAccountChanges){
   var account=rect('AccountChanges',this.content,w,104,0,-52,cc.color(240,248,246));
   label('AccountIcon',account,'¥',32,60,52,-w/2+50,0,cc.color(13,116,92));
-  label('AccountTitle',account,'账户变动提醒',29,w-180,37,8,18,cc.color(20,68,59),true);
-  label('AccountSummary',account,'查看充值到账记录',21,w-180,32,8,-20,cc.color(91,116,111),true);
+  label('AccountTitle',account,'账户变动提醒',34,w-180,46,8,24,cc.color(20,68,59),true);
+  label('AccountSummary',account,'查看充值、回收与资金去向',28,w-180,42,8,-22,cc.color(91,116,111),true);
   label('AccountOpen',account,'›',32,42,52,w/2-32,0,cc.color(13,116,92));
   account.addComponent(cc.Button);account.on('click',function(){self.options.onAccountChanges(self.root);});
  }
@@ -115,12 +115,12 @@ RuntimeView.prototype.render=function(state){
   var fallback=label('Initial',face,uid.slice(-2),24,56,56,0,0,cc.color(255,255,255));
   self._avatar(row,face,fallback,generation);
   function line(key,value,size,start,end,y,color){
-   return label(key,card,value,size,end-start,32,(start+end)/2,y,color,true);
+   return label(key,card,value,size,end-start,44,(start+end)/2,y,color,true);
   }
-  line('Nickname',row.nickname||row.agent_uid,30,left,right-timeWidth-12,20,cc.color(25,25,25));
-  var summaryWidth=right-uidWidth-46-left,summary=line('Summary',previewText(row.summary,Math.floor(summaryWidth/23)),23,left,right-uidWidth-46,-20,credited?cc.color(7,154,78):cc.color(153,153,153));summary.overflow=cc.Label.Overflow.CLAMP;summary.lineHeight=28;
-  line('Uid','代理 '+row.agent_uid,20,right-uidWidth-38,right-38,-20,cc.color(136,136,136));
-  label('Time',card,formatTime(row.updated_at),19,timeWidth,26,right-timeWidth/2,20,cc.color(178,178,178));
+  line('Nickname',row.nickname||row.agent_uid,34,left,right-timeWidth-12,20,cc.color(25,25,25));
+  var summaryWidth=right-uidWidth-46-left,summary=line('Summary',previewText(row.summary,Math.floor(summaryWidth/23)),28,left,right-uidWidth-46,-20,credited?cc.color(7,154,78):cc.color(153,153,153));summary.overflow=cc.Label.Overflow.CLAMP;summary.lineHeight=28;
+  line('Uid','代理 '+row.agent_uid,24,right-uidWidth-38,right-38,-20,cc.color(136,136,136));
+  label('Time',card,formatTime(row.updated_at),23,timeWidth,26,right-timeWidth/2,20,cc.color(178,178,178));
   if(row.unread_count>0){
    var badge=rect('Unread',card,34,26,right-17,-20,cc.color(250,81,81));
    label('Count',badge,row.unreadLabel,15,32,24,0,0,cc.color(255,255,255));

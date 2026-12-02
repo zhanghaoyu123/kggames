@@ -1,12 +1,12 @@
 {
-  "version": "0.0.3",
+  "version": "0.1.0",
   "platform": "iOS",
-  "source_commit": "3941f68748f3870a74e3db7d3010b7f80cfbe488",
-  "date": "2026-10-29",
+  "source_commit": "c29bb50d6632a501602e1d38a31b0d070a370736",
+  "date": "2026-12-02",
   "source_manifest": "ios-source-baseline.json",
   "source_checks": "passed",
   "python_tests": "passed",
-  "javascript_behavior_tests": "Service iOS behavior: 4 scenarios passed",
+  "javascript_behavior_tests": "26 Node tests and 4 iOS service scenarios passed",
   "creator_web_export": "not_applicable",
   "xcode_project_generation": "not_run",
   "xcode_build": "not_run",
@@ -65,10 +65,17 @@
       "feature": "退出",
       "implementation": "保留 Cocos 内返回/关闭流程；不执行进程退出",
       "verification": "iOS 没有 Android 系统返回键，系统交互存在差异"
+    },
+    {
+      "feature": "聊天状态栏、系统相册/拍照、通知账单及大厅比例",
+      "implementation": "iOS 原生桥接及最新共享 Cocos 页面已同步",
+      "verification": "源码与脚本检查通过；Xcode 与 iPhone 未执行"
     }
   ],
-  "python_test_count": 10,
+  "python_test_count": 12,
   "python_syntax": "passed",
   "javascript_syntax": "passed",
-  "review": "Manual source review; no native compiler available"
+  "review": "Manual source review; no native compiler available",
+  "shared_baseline_file_count": 18358,
+  "android_cocos_hall_preview": "passed"
 }

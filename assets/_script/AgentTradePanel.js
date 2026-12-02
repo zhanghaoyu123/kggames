@@ -467,12 +467,12 @@ AgentTradeView.prototype._clearRows = function () {
 };
 var cardGeometry = function(wide,index,availableWidth,availableHeight) {
  var columns=wide?2:1,viewport=Math.min(700,Math.max(162,availableHeight||404)),rows=wide?3:Math.max(1,Math.min(3,Math.floor((viewport-4)/158))),height=Math.min(220,(viewport-16-(rows-1)*12)/rows),width=wide?((availableWidth||720)-68)/2:Math.max(280,(availableWidth||560)-40),offset=(width+14)/2;
- return {width:width,height:height,viewportHeight:viewport,rows:rows,pitch:height+12,scale:Math.min(1.3,wide?height/146:Math.max(1,height/146)),x:wide?(index%2?offset:-offset):0,y:-8-height/2-Math.floor(index/columns)*(height+12)};
+ return {width:width,height:height,viewportHeight:viewport,rows:rows,pitch:height+12,scale:Math.min(1.3,wide?Math.max(1,height/186):Math.max(1,height/146)),x:wide?(index%2?offset:-offset):0,y:-8-height/2-Math.floor(index/columns)*(height+12)};
 };
 AgentTradeView.prototype._createRow = function (row, selectedUid, index) {
   var wide=this.root.width>600,g=cardGeometry(wide,index,this.root.width,this.scrollNode.height),self=this;
-  var node=makeRect('Agent_'+row.uid,this.content,g.width,g.height,g.x,g.y,cc.color(19,49,82),8,cc.color(185,154,91,155));
-  var white=cc.color(245,240,255),muted=cc.color(176,179,222),gold=cc.color(244,210,136),left=-g.width/2,ui=g.scale,avatarSize=50*ui,upper=g.height/2;
+  var node=makeRect('Agent_'+row.uid,this.content,g.width,g.height,g.x,g.y,cc.color(15,37,67),12,cc.color(185,154,91,130));
+  var white=cc.color(245,240,255),muted=cc.color(176,179,222),gold=cc.color(244,210,136),left=-g.width/2,ui=g.scale,avatarSize=58*ui,upper=g.height/2;
   var avatar=makeRect('Avatar',node,avatarSize,avatarSize,left+12+avatarSize/2,upper-10-avatarSize/2,cc.color(18,44,75),8);
   var avatarButton=avatar.addComponent(cc.Button);avatarButton.target=avatar;avatar.on('click',function(){self._handlers.consult(row.uid);});
   function showAvatar(asset,remote){if(!asset||!cc.isValid(avatar)||(!remote&&avatar._kgUploadedAvatar))return;var image=avatar.getChildByName&&avatar.getChildByName('AvatarImage');if(!image)image=makeNode('AvatarImage',avatar,avatarSize-4,avatarSize-4,0,0);var sprite=image.getComponent(cc.Sprite)||image.addComponent(cc.Sprite);sprite.sizeMode=cc.Sprite.SizeMode.CUSTOM;sprite.spriteFrame=remote?new cc.SpriteFrame(asset):asset;if(remote)avatar._kgUploadedAvatar=true;}
@@ -480,22 +480,22 @@ AgentTradeView.prototype._createRow = function (row, selectedUid, index) {
   else if(cc.resources&&cc.resources.load)cc.resources.load('texture/head/0',cc.SpriteFrame,function(error,asset){if(!error)showAvatar(asset,false);});
   if(row.avatarUrl&&cc.loader&&cc.loader.load)cc.loader.load({url:row.avatarUrl,type:'jpg'},function(error,texture){if(!error)showAvatar(texture,true);});
   var caption=row.cardLabel||row.nickname||(row.displayName!==String(row.uid)?row.displayName:'闪充代理');
-  var nameWidth=Math.max(70,g.width-avatarSize-24-80*ui-26),nameLeft=left+avatarSize+24;var name=makeLabel('Nickname',node,caption,22*ui,white,nameLeft+nameWidth/2,upper-25*ui,nameWidth,30*ui);name.horizontalAlign=cc.Label.HorizontalAlign.LEFT;name.overflow=cc.Label.Overflow.CLAMP;name.enableWrapText=false;
+  var nameWidth=Math.max(70,g.width-avatarSize-24-80*ui-26),nameLeft=left+avatarSize+24;var captionChars=Array.from(caption),captionLimit=Math.max(6,Math.floor(nameWidth/(25*ui)));if(captionChars.length>captionLimit)caption=captionChars.slice(0,captionLimit-1).join('')+'…';var name=makeLabel('Nickname',node,caption,26*ui,white,nameLeft+nameWidth/2,upper-24*ui,nameWidth,36*ui);name.horizontalAlign=cc.Label.HorizontalAlign.LEFT;name.overflow=cc.Label.Overflow.CLAMP;name.enableWrapText=false;
   var filled=row.ratingCount>0&&row.ratingAverageTenths!=null?Math.round(row.ratingAverageTenths/10):0;
-  for(var i=0;i<5;i++)makeLabel('RatingStar_'+i,node,i<filled?'★':'☆',18*ui,i<filled?gold:muted,nameLeft+10+i*20*ui,upper-66*ui,20*ui,26*ui);
-  makeLabel('RatingValue',node,row.ratingCount>0&&row.ratingAverageTenths!=null?(row.ratingAverageTenths/10).toFixed(1):'暂无评分',14*ui,row.ratingCount>0?gold:muted,nameLeft+135*ui,upper-66*ui,76*ui,26*ui);
-  makeLabel('Presence',node,row.acceptingText||'',12*ui,row.acceptingOrders?cc.color(112,227,159):muted,left+12+avatarSize/2,upper-22-avatarSize,74*ui,20*ui);
-  var monthly=makeLabel('MonthlyRating',node,row.cardMetadataAvailable?'月评价\n'+row.monthlyRatingCount:'评价待同步',Math.max(14,15*ui),gold,g.width/2-47*ui,upper-31*ui,80*ui,Math.max(34,46*ui));monthly.enableWrapText=true;monthly.fontSize=Math.max(14,15*ui);monthly.lineHeight=Math.max(16,20*ui);
-  var rechargeWidth=106*ui,rechargeX=g.width/2-12-rechargeWidth/2,railLeft=left+12,railWidth=Math.min(300,g.width-rechargeWidth-40),detailsX=railLeft+railWidth-17,railRight=detailsX-18,railY=-g.height/2+12+22*ui;
-  makeRect('ChannelRail',node,railWidth,36*ui,railLeft+railWidth/2,railY,cc.color(10,31,57),6,cc.color(151,133,91));
+  for(var i=0;i<5;i++)makeLabel('RatingStar_'+i,node,i<filled?'★':'☆',22*ui,i<filled?gold:muted,nameLeft+10+i*20*ui,upper-58*ui,20*ui,26*ui);
+  makeLabel('RatingValue',node,row.ratingCount>0&&row.ratingAverageTenths!=null?(row.ratingAverageTenths/10).toFixed(1):'暂无评分',18*ui,row.ratingCount>0?gold:muted,nameLeft+135*ui,upper-58*ui,76*ui,26*ui);
+  makeLabel('Presence',node,row.acceptingText||'',17*ui,row.acceptingOrders?cc.color(112,227,159):muted,nameLeft+235*ui,upper-58*ui,74*ui,20*ui);
+  var monthly=makeLabel('MonthlyRating',node,row.cardMetadataAvailable?'月评价\n'+row.monthlyRatingCount:'评价待同步',Math.max(20,21*ui),gold,g.width/2-47*ui,upper-31*ui,80*ui,Math.max(34,46*ui));monthly.enableWrapText=true;monthly.fontSize=Math.max(20,21*ui);monthly.lineHeight=Math.max(24,25*ui);
+  var rechargeWidth=140*ui,rechargeX=g.width/2-12-rechargeWidth/2,railLeft=left+12,railWidth=g.width-rechargeWidth-44,detailsX=railLeft+railWidth-28,railRight=detailsX-18,railY=-g.height/2+8+28*ui;
+  makeRect('ChannelRail',node,railWidth,52*ui,railLeft+railWidth/2,railY,cc.color(10,31,57),6,cc.color(151,133,91));
   var kinds=(row.paymentKinds||[]).slice(0,5);
-  if(kinds.length){for(var k=0;k<kinds.length;k++){var icon=channelKindIcon(node,kinds[k],railLeft+16+k*Math.min(30*ui,(railWidth-66)/Math.max(1,kinds.length-1)),railY);icon.setContentSize&&icon.setContentSize(24,24);icon.scale=.85*ui;var iconButton=icon.addComponent(cc.Button);iconButton.target=icon;icon.on('click',function(){self._showDetails(row);});}}
+  if(kinds.length){for(var k=0;k<kinds.length;k++){var icon=channelKindIcon(node,kinds[k],railLeft+22+k*Math.min(42*ui,(railWidth-88)/Math.max(1,kinds.length-1)),railY);icon.setContentSize&&icon.setContentSize(24,24);icon.scale=1.0*ui;var iconButton=icon.addComponent(cc.Button);iconButton.target=icon;icon.on('click',function(){self._showDetails(row);});}}
   else makeLabel('Channel',node,row.cardMetadataAvailable?'暂未配置渠道':'渠道待同步',14*ui,muted,(railLeft+railRight)/2,railY,Math.max(30,railRight-railLeft-4),28*ui);
-  var details=makeButton('Details',node,'＋',28,30*ui,detailsX,railY,cc.color(29,65,105));details.label.fontSize=21;
+  var details=makeButton('Details',node,'＋',46,48*ui,detailsX,railY,cc.color(29,65,105));details.label.fontSize=27;if(wide){try{require('LandscapeWindows').paint(details.node,'secondary');}catch(ignore){}}
   this._channelAnchors=this._channelAnchors||{};this._channelAnchors[row.uid]=details.node;details.node.on('click',function(){self._showDetails(row);});
-  var action=makeButton('Recharge',node,'充值',rechargeWidth,44*ui,rechargeX,railY,row.selectable?cc.color(235,174,42):cc.color(71,67,128));
+  var action=makeButton('Recharge',node,'充值',rechargeWidth,56*ui,rechargeX,railY,row.selectable?cc.color(235,174,42):cc.color(71,67,128));
   if(row.selectable&&wide){try{var chromeModule='LandscapeWindows';require(chromeModule).paint(action.node,'primary');}catch(ignore){}}
-  action.button.interactable=row.selectable;action.label.fontSize=23*ui;action.label.node.color=row.selectable?cc.color(101,56,8):muted;
+  action.button.interactable=row.selectable;action.label.fontSize=27*ui;action.label.node.color=row.selectable?cc.color(101,56,8):muted;
   if(row.selectable)action.node.on('click',function(){self._startRecharge(row);});
   node.on('touchend',function(event){var target=event.target;while(target&&target!==node){if(target.getComponent&&target.getComponent(cc.Button))return;target=target.parent;}self._handlers.consult(row.uid);});
 };
@@ -504,12 +504,12 @@ AgentTradeView.prototype._paymentModal=function(title,height,maxWidth){
  var self=this,w=Math.min(maxWidth||520,this.root.width-28),h=Math.min(height,this.root.height-30),shade=makeRect('PaymentChannels',this.root,this.root.width,this.root.height,0,-this.root.height/2,cc.color(7,15,35,200),0);shade.zIndex=50;shade.addComponent(cc.BlockInputEvents);this.detailsNode=shade;
  var card=makeRect('PaymentCard',shade,w,h,0,0,cc.color(31,52,112),12,cc.color(109,145,212));
  makeLabel('Title',card,title,22,cc.color(247,231,187),-12,h/2-30,w-80,34);
- var close=makeButton('Close',card,'×',32,30,w/2-27,h/2-29,cc.color(56,91,159));close.label.fontSize=24;
+ var close=makeButton('Close',card,'×',52,48,w/2-36,h/2-29,cc.color(56,91,159));close.label.fontSize=24;
  close.node.on('click',function(){if(shade._submitting)return;shade.destroy();if(self.detailsNode===shade)self.detailsNode=null;});
  return {shade:shade,card:card,width:w,height:h};
 };
 function dropdownGeometry(width,height,anchorX,anchorY,count){
- var w=Math.min(460,width-52),h=Math.min(Math.max(116,72+Math.max(1,count)*56),346,height-52);
+ var w=Math.min(460,width-52),h=Math.min(Math.max(152,92+Math.max(1,count)*76),430,height-52);
  var x=Math.max(-width/2+w/2+26,Math.min(width/2-w/2-26,anchorX-w/2+22));
  var y=anchorY-16-h/2;if(y-h/2<-height+26)y=anchorY+16+h/2;
  y=Math.max(-height+h/2+26,Math.min(-h/2-26,y));return {width:w,height:h,x:x,y:y};
@@ -536,13 +536,13 @@ AgentTradeView.prototype._showDetails=function(row){
   if(!data||!Array.isArray(data.items))throw new Error('INVALID_CHANNELS');
   m=self._channelDropdown(row,data.items.length);hint=makeLabel('Empty',m.card,data.items.length?'':'代理尚未启用收款渠道',16,cc.color(220,228,245),0,-22,m.width-34,34);
   var scroll=new cc.Node('ChannelsScroll');scroll.parent=m.card;scroll.setContentSize(m.width-24,m.height-66);scroll.setPosition(0,-25);scroll.addComponent(cc.Mask);
-  var content=new cc.Node('content');content.parent=scroll;content.anchorY=1;content.setContentSize(m.width-24,Math.max(m.height-66,data.items.length*56));content.setPosition(0,(m.height-66)/2);
+  var content=new cc.Node('content');content.parent=scroll;content.anchorY=1;content.setContentSize(m.width-24,Math.max(m.height-66,data.items.length*76));content.setPosition(0,(m.height-66)/2);
   var sv=scroll.addComponent(cc.ScrollView);sv.content=content;sv.horizontal=false;sv.vertical=true;
   data.items.forEach(function(channel,index){
    if(!channel||typeof channel.channel_id!=='string'||typeof channel.name!=='string'||typeof channel.min_amount!=='string'||typeof channel.max_amount!=='string')return;
-   var b=makeButton('Channel_'+channel.channel_id,content,'',m.width-30,48,0,-27-index*56,cc.color(44,72,139));
+   var b=makeButton('Channel_'+channel.channel_id,content,'',m.width-30,68,0,-37-index*76,cc.color(44,72,139));
    channelKindIcon(b.node,channel.kind,-(m.width-30)/2+25,0);
-   var label=makeLabel('ChannelText',b.node,channel.name+'  '+channel.min_amount+'–'+channel.max_amount+'元',17,cc.color(244,248,255),20,0,m.width-106,40);label.horizontalAlign=cc.Label.HorizontalAlign.LEFT;
+   var label=makeLabel('ChannelText',b.node,channel.name+'  '+channel.min_amount+'–'+channel.max_amount+'元',22,cc.color(244,248,255),20,0,m.width-106,40);label.horizontalAlign=cc.Label.HorizontalAlign.LEFT;
    b.node.on('click',function(){self._channelSelections=self._channelSelections||{};self._channelSelections[row.uid]=channel;m.shade.destroy();self.detailsNode=null;if(self._lastState)self.render(self._lastState);});
   });
  }).catch(function(error){if(cc.isValid(m.shade)){var code=error&&(error.code||error.errorCode||error.message),safe=String(code||'UNKNOWN').replace(/[^A-Za-z0-9_ .:-]/g,'').slice(0,64);console.warn('KG_CHANNEL_FAILURE '+safe);hint.string='收款渠道暂不可用，请重试';}});
@@ -580,20 +580,25 @@ exports.headerGeometry=headerGeometry;
 AgentTradeView.prototype.reflow = function(width,height) {
   var signature=width+':'+height;if(this._sizeSignature===signature)return;this._sizeSignature=signature;
   this.root.setContentSize(width,height);
-  var wide=width>600,scrollTop=wide?98:126,footer=wide?60:82,scrollHeight=Math.min(700,Math.max(100,height-scrollTop-footer)),backgroundHeight=Math.min(height,scrollHeight+scrollTop+footer);
+  var wide=width>600,scrollTop=wide?76:126,footer=wide?42:82,scrollHeight=Math.min(700,Math.max(100,height-scrollTop-footer)),backgroundHeight=Math.min(height,scrollHeight+scrollTop+footer);
   var backdrop=this.root.getChildByName('DirectorySurface');if(backdrop)backdrop.active=false;
-  var header=headerGeometry(width),title=this.root.getChildByName('Title');title.setPosition(header.titleX,-28);title.width=header.titleWidth;
+  var header=headerGeometry(width),title=this.root.getChildByName('Title');title.setPosition(header.titleX,-28);title.width=header.titleWidth;title.active=!wide;
   this.refreshNode.setPosition(header.refreshX,-28);if(this.messagesNode)this.messagesNode.setPosition(header.messagesX,-28);
   [this.messagesNode,this.refreshNode].forEach(function(btn){
     if(!btn||(cc.isValid&&!cc.isValid(btn)))return;
-    var bw=header.buttonWidth,bh=38;if(btn.setContentSize)btn.setContentSize(bw,bh);
+    var bw=wide?128:header.buttonWidth,bh=wide?64:48;if(btn.setContentSize)btn.setContentSize(bw,bh);
     var bg=btn.getComponent&&btn.getComponent(cc.Graphics);if(bg){bg.clear();bg.fillColor=cc.color(24,52,92,255);bg.roundRect(-bw/2,-bh/2,bw,bh,10);bg.fill();bg.strokeColor=cc.color(230,186,96,255);bg.lineWidth=1.8;bg.roundRect(-bw/2,-bh/2,bw,bh,10);bg.stroke();}
-    var lblNode=btn.getChildByName&&btn.getChildByName('Label');if(lblNode){lblNode.color=cc.color(255,228,154);var l=lblNode.getComponent&&lblNode.getComponent(cc.Label);if(l)l.fontSize=20;}
+    var lblNode=btn.getChildByName&&btn.getChildByName('Label');if(lblNode){lblNode.color=cc.color(255,228,154);var l=lblNode.getComponent&&lblNode.getComponent(cc.Label);if(l){l.fontSize=wide?26:22;lblNode.setContentSize(bw-16,bh-8);}}
+    if(wide){try{require('LandscapeWindows').paint(btn,'secondary');}catch(ignore){}}
   });
-  this.searchNode.setPosition(0,wide?-70:-86);this.searchNode.setContentSize(width-40,wide?44:50);
-  var graphic=this.searchNode.getComponent(cc.Graphics);if(graphic){graphic.clear();graphic.fillColor=cc.color(242,244,248);graphic.roundRect(-(width-40)/2,wide?-22:-25,width-40,wide?44:50,7);graphic.fill();}
-  ['TEXT_LABEL','PLACEHOLDER_LABEL'].forEach(function(name){var text=this.searchNode.getChildByName(name);if(text){text.anchorX=0;text.anchorY=.5;text.setContentSize(width-64,42);text.setPosition(-(width-40)/2+12,0);}},this);
-  configureSearchAlignment(this.searchNode.getComponent(cc.EditBox));
+  var sw=wide?Math.max(260,(width-336)*.8):width-40,sh=wide?56:50;
+  this.searchNode.setPosition(wide?width/2-20-sw/2:0,wide?-34:-86);this.searchNode.setContentSize(sw,sh);
+  if(wide){this.messagesNode.setPosition(-width/2+80,-34);this.refreshNode.setPosition(-width/2+224,-34);}
+  var graphic=this.searchNode.getComponent(cc.Graphics);if(graphic){graphic.clear();graphic.fillColor=wide?cc.color(10,31,57):cc.color(242,244,248);graphic.roundRect(-sw/2,-sh/2,sw,sh,12);graphic.fill();if(wide){graphic.strokeColor=cc.color(174,146,88);graphic.lineWidth=1.5;graphic.roundRect(-sw/2,-sh/2,sw,sh,12);graphic.stroke();}}
+  var edit=this.searchNode.getComponent(cc.EditBox);edit.fontSize=26;edit.placeholderFontSize=24;edit.fontColor=wide?cc.color(245,233,204):cc.color(40,45,55);edit.placeholderFontColor=wide?cc.color(178,190,208):cc.color(135,140,150);edit._kgTextInset=wide?48:18;
+  ['TEXT_LABEL','PLACEHOLDER_LABEL'].forEach(function(name){var text=this.searchNode.getChildByName(name);if(text){var label=text.getComponent(cc.Label);label.fontSize=name==='TEXT_LABEL'?26:24;text.color=name==='TEXT_LABEL'?edit.fontColor:edit.placeholderFontColor;}},this);
+  configureSearchAlignment(edit);
+  if(wide){var icon=this.searchNode.getChildByName('SearchIcon');if(!icon){icon=makeNode('SearchIcon',this.searchNode,28,28,0,0);icon.addComponent(cc.Graphics);}icon.setPosition(-sw/2+25,0);var ink=icon.getComponent(cc.Graphics);ink.clear();ink.strokeColor=cc.color(195,171,116);ink.lineWidth=2.4;ink.circle(-3,3,8);ink.stroke();ink.moveTo(3,-3);ink.lineTo(11,-11);ink.stroke();}
   var scrollWidth=width-32;
   this.scrollNode.setContentSize(scrollWidth,scrollHeight);this.scrollNode.setPosition(0,-scrollTop-scrollHeight/2);
   var viewport=this.scrollNode.getChildByName('view');viewport.setContentSize(scrollWidth,scrollHeight);
@@ -618,7 +623,7 @@ AgentTradeView.prototype._createSkeletonRow = function (index) {
   var nameLeft=left+avatarSize+24,nameW=Math.max(80,g.width-avatarSize-120*ui);
   makeRect('SkelName',node,nameW,20*ui,nameLeft+nameW/2,upper-25*ui,cc.color(32,66,104,220),5);
   makeRect('SkelStars',node,Math.min(140*ui,nameW),14*ui,nameLeft+Math.min(140*ui,nameW)/2,upper-64*ui,cc.color(26,56,90,200),4);
-  var rechargeWidth=106*ui,rechargeX=g.width/2-12-rechargeWidth/2,railLeft=left+12,railWidth=Math.min(300,g.width-rechargeWidth-40),railY=-g.height/2+12+22*ui;
+  var rechargeWidth=140*ui,rechargeX=g.width/2-12-rechargeWidth/2,railLeft=left+12,railWidth=g.width-rechargeWidth-44,railY=-g.height/2+8+28*ui;
   makeRect('SkelRail',node,railWidth,34*ui,railLeft+railWidth/2,railY,cc.color(12,34,62,220),6,cc.color(92,86,68,90));
   makeRect('SkelAction',node,rechargeWidth,40*ui,rechargeX,railY,cc.color(58,76,108,210),8);
 };
@@ -642,7 +647,11 @@ AgentTradeView.prototype.render = function (state) {
   }
   this.refreshButton.interactable = !state.loading;
   this.refreshLabel.string = state.loading ? "刷新中" : "刷新";
-  var rows = state.rows || [];
+  var allRows=state.rows||[],paged=this.root.width>600;
+  if(this._lastQuery!==state.query){this._pageIndex=0;this._lastQuery=state.query;}
+  this._pageCount=paged?Math.max(1,Math.ceil(allRows.length/6)):1;
+  this._pageIndex=Math.min(Math.max(0,this._pageIndex||0),this._pageCount-1);
+  var rows=paged?allRows.slice(this._pageIndex*6,this._pageIndex*6+6):allRows;
   var hasRows = rows.length > 0;
   var initialLoading = !!state.loading && !hasRows && !state.error;
   var showRows = hasRows && (!state.error || state.hasLoaded);
@@ -666,7 +675,7 @@ AgentTradeView.prototype.render = function (state) {
       var cols = wide ? 2 : 1;
       var gridRows = Math.ceil(rows.length / cols);
       var pitch = cardGeometry(wide, 0, this.root.width, this.scrollNode.height).pitch;
-      this.content.height = Math.max(this.scrollNode.height, gridRows * pitch + 16);
+      this.content.height = Math.max(this.scrollNode.height, gridRows * pitch + 4);
       if (prevOffset && scrollView && scrollView.scrollToOffset) {
         var maxY = Math.max(0, this.content.height - this.scrollNode.height);
         scrollView.scrollToOffset(cc.v2(0, Math.min(Math.max(0, prevOffset.y), maxY)), 0);
@@ -682,7 +691,7 @@ AgentTradeView.prototype.render = function (state) {
       this._renderedSig = skelSig;
       var sCols = wide ? 2 : 1;
       var sPitch = cardGeometry(wide, 0, this.root.width, this.scrollNode.height).pitch;
-      this.content.height = Math.max(this.scrollNode.height, Math.ceil(skelCount / sCols) * sPitch + 16);
+      this.content.height = Math.max(this.scrollNode.height, Math.ceil(skelCount / sCols) * sPitch + 4);
     }
   } else {
     if (this._renderedMode !== 'empty') {
@@ -695,6 +704,7 @@ AgentTradeView.prototype.render = function (state) {
   if (scrollView) {
     scrollView.vertical = true;
   }
+  if(wide&&this._pagePrevious&&showRows){var paging=this._pageCount>1;this._pagePrevious.node.active=paging;this._pageNext.node.active=paging;this._pageLabel.node.active=paging;this._pagePrevious.button.interactable=this._pageIndex>0;this._pageNext.button.interactable=this._pageIndex+1<this._pageCount;this._pageLabel.string=(this._pageIndex+1)+' / '+this._pageCount;}
   var showStatus = !showScroll && (!!state.error || !!state.empty);
   this.statusNode.active = showStatus;
   this.statusLabel.string = state.error || (state.totalCount > 0 && state.query ? "未找到匹配的代理" : "暂无闪充代理");

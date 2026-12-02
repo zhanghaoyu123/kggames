@@ -38,13 +38,7 @@ var exp_webView = function (e) {
       if (cc.sys.isNative && cc.sys.os === cc.sys.OS_ANDROID) {
         self.openNativeSupport(reply.data);
       } else if (cc.sys.isNative && cc.sys.os === cc.sys.OS_IOS) {
-        jsb.reflection.callStaticMethod('GameInterface', 'openSupport:', JSON.stringify({
-          url: reply.data.url,
-          origin: reply.data.origin || '',
-          name: reply.data.name || '客服',
-          description: reply.data.description || ''
-        }));
-        self.close();
+        self.openNativeSupport(reply.data);
       } else {
         self.webView.url = reply.data.url;
       }
@@ -72,7 +66,8 @@ var exp_webView = function (e) {
       if(api)api.destroy();
       if(self._supportClosed||Number(gPlayer.getInfo('uid'))!==self._supportUid)return;
       try {
-        jsb.reflection.callStaticMethod('org/cocos2dx/javascript/SupportActivity','openWithOrders',
+        if(cc.sys.os===cc.sys.OS_IOS)jsb.reflection.callStaticMethod('GameInterface','openSupport:',JSON.stringify({url:config.url,origin:config.origin,name:config.name||'在线客服',description:config.description||'',orders:orders}));
+        else jsb.reflection.callStaticMethod('org/cocos2dx/javascript/SupportActivity','openWithOrders',
           '(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V',
           config.url,config.origin,config.name||'在线客服',config.description||'',JSON.stringify(orders));
         self.close();

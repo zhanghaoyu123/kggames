@@ -1,6 +1,6 @@
-# KG 横版玩家 iOS v0.0.3
+# KG 横版玩家 iOS v0.1.0
 
-来源为最新横版 Android v0.0.3，使用与现用业务匹配的 Cocos Creator **2.4.3**。默认包名 `com.kg.landscape.ios`，应用名称 KG横版，使用统一 KG 游戏图标。
+来源为横版 Android v0.1.0，使用与现用业务匹配的 Cocos Creator **2.4.3**。默认包名 `com.kg.landscape.ios`，应用名称 KG横版，使用统一 KG 游戏图标。
 
 - 根目录 `assets/`、`settings/`：横版玩家 Cocos 工程，不包含竖版副本。
 - `ios/native/`：Objective-C++ 桥接、旋转和包内客服窗口。
@@ -65,4 +65,11 @@ python3 tools/build-ios.py --creator-exe /path/to/CocosCreator.app/Contents/MacO
 
 ## 版本和来源
 
-`main` 保持原始归档；当前改动仅位于 `v0.0.3`。`docs/ios-source-baseline.json` 记录安卓来源提交和逐文件 SHA256；`docs/IOS_PARITY.md` 记录平台差异；`docs/IOS_VERIFICATION.json` 记录实际验证范围。
+`main` 保持原始归档；当前改动位于 `v0.1.0`。`docs/ios-source-baseline.json` 记录安卓来源提交和逐文件 SHA256；`docs/IOS_PARITY.md` 记录平台差异；`docs/IOS_VERIFICATION.json` 记录实际验证范围。
+
+
+## 2026-12-02 同步
+
+已同步最新六卡片充值目录、精简搜索框、账户变动账单、登录连接提示，以及大厅入口与两侧按钮比例。iOS 原生侧增加聊天/游戏状态栏切换、安全区域布局、系统相册和相机选择；图片统一规范为 JPEG 后使用原上传接口。客服使用蓝金主题和较大点击区域，传入订单引用以便发送订单卡片。打包版本统一为 0.1.0 / 173。
+
+Windows 的 JavaScript、Python 与源文件校验通过不代表 Objective-C++ 编译或真机验收。仍需使用 macOS/Xcode 编译并验证刘海屏、权限拒绝、取消选图、拍照、键盘和横竖屏恢复。聊天图片“保存到相册”的远程下载桥接仍沿用原平台能力，此次新增的是聊天相册/相机发送，不将保存能力声明为已验收。

@@ -25,6 +25,7 @@ workflows:
           python3 -m unittest discover -s tests -v
           python3 tools/validate-ios.py
           node tests/service.test.cjs
+          node --test tests/*.test.cjs tests/agent-trade.test.js
       - name: Compile unsigned iOS application
         script: |
           if [ ! -x /Library/Frameworks/Python.framework/Versions/2.7/bin/python2.7 ]; then

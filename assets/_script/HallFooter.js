@@ -40,14 +40,14 @@ exports.arrangeInfo=function(info){
 };
 exports.caption=function(count){return count>99?'99+':String(Math.max(0,count||0));};
 function user(hall){var uid=typeof gPlayer!=='undefined'?String(gPlayer.getInfo('uid')||''):'';var accounts=hall._messageAccounts||(hall._messageAccounts={});if(hall._messageUid!==uid){if(hall._messageUid!==undefined){accounts[hall._messageUid]={list:hall._messages||[],unread:hall._messagesUnread||0};var overlay=hall.node&&hall.node.getChildByName('hall-message-center');if(overlay)overlay.destroy();}var state=accounts[uid]||{list:[],unread:0};hall._messageUid=uid;hall._messages=state.list;hall._messagesUnread=state.unread;}return uid;}
-exports.record=function(hall,value,orderNumber){
+exports.record=function(hall,value,orderNumber,details){
  var uid=user(hall);if(typeof value!=='string')return;
  var clean=value.replace(/<[^>]*>/g,'').trim();if(!clean)return;
  var key=orderNumber===undefined||orderNumber===null||orderNumber===''?null:String(orderNumber);
  var list=hall._messages||(hall._messages=[]);
  var credit=/^(?:官方充值已到账|闪充已到账|金币回收已完成)：/.test(clean);
  if(list.concat(credit?loadStoredMessages(uid):[]).some(function(m){return key?key===m.orderNumber&&m.text===clean:m.text===clean;}))return;
- list.unshift({text:clean,time:Date.now(),orderNumber:key});list.length=Math.min(20,list.length);
+ list.unshift({text:clean,time:Date.now(),orderNumber:key,details:details||null});list.length=Math.min(20,list.length);
  if(credit&&uid)saveStoredMessages(uid,list.concat(loadStoredMessages(uid)));
  hall._messagesUnread=(hall._messagesUnread||0)+1;if(hall._footer)hall._footer.render();
 };
@@ -67,7 +67,7 @@ exports.recordFlashRecharges=function(hall,orders,redemption){
   if(seen.indexOf(order.order_id)>=0)return;
   seen.push(order.order_id);
   var code=String(order.order_no||order.display_order_no||'订单号待同步');
-  exports.record(hall,(redemption?'金币回收已完成：':'闪充已到账：')+order.gold_amount+' 金币 · ¥'+order.cny_amount+' · '+code,order.order_id);
+  exports.record(hall,(redemption?'金币回收已完成：':'闪充已到账：')+order.gold_amount+' 金币 · ¥'+order.cny_amount+' · '+code,order.order_id,{order_no:code,gold_amount:order.gold_amount,cny_amount:order.cny_amount,completed_at:order.completed_at||order.updated_at,source_asset:order.source_asset,player_receiving:order.player_receiving});
  });
  if(seen.length>80)seen.splice(0,seen.length-80);
  try{cc.sys.localStorage.setItem(key,JSON.stringify(seen));}catch(ignore){}
@@ -143,11 +143,13 @@ exports.openMessages=function(hall,accountOnly,parent){
  user(hall);if((parent||hall.node).getChildByName('hall-message-center'))return;exports.read(hall);
  var uid=hall._messageUid;
  var stored=loadStoredMessages(uid);
+ if(accountOnly)return require('./AccountChangesView').open(hall,parent,stored);
  if(stored.length){
   hall._messages=hall._messages||[];
   stored.forEach(function(sm){if(sm&&sm.text&&!hall._messages.some(function(x){return x.text===sm.text;}))hall._messages.unshift(sm);});
  }
  var wide=hall._landscapeApplied,visible=cc.view.getVisibleSize(),w=Math.min(wide?880:690,visible.width-40),maxHeight=Math.min(wide?610:1070,visible.height-96),list=(hall._messages||[]).filter(function(m){return !accountOnly||/^(?:官方充值已到账|闪充已到账|金币回收已完成)：/.test(m.text);}),h=exports.messageHeight(0,list.length+1,maxHeight);
+ if(accountOnly){w=visible.width;maxHeight=visible.height;h=maxHeight;}
  var overlay=box(parent||hall.node,'hall-message-center',0,0,Math.max(visible.width,1800),Math.max(visible.height,900),[4,9,20,185],[0,0,0,0]);overlay.zIndex=9500;overlay.addComponent(cc.BlockInputEvents);
  var inbox=box(overlay,'inbox',0,0,w,h,[14,25,48,255],[230,186,96]);
  var headerBar=box(inbox,'header-bar',0,h/2-40,w-12,70,[25,44,82,255],[214,170,84,180]);
@@ -161,9 +163,18 @@ exports.openMessages=function(hall,accountOnly,parent){
   if(cc.isValid(overlay))overlay.destroy();
  }
  close.on('click',cleanup);
+ try{require('./NativeBackNavigation').register(overlay,function(){var detail=overlay.getChildByName('account-notice-detail');if(detail&&cc.isValid(detail))detail.destroy();else cleanup();return true;});}catch(ignore){}
+ if(accountOnly){var bg=inbox.getComponent(cc.Graphics);bg.clear();bg.fillColor=cc.color(237,237,237);bg.rect(-w/2,-h/2,w,h);bg.fill();var hg=headerBar.getComponent(cc.Graphics);hg.clear();hg.fillColor=cc.color(255,255,255);hg.rect(-(w-12)/2,-35,w-12,70);hg.fill();heading.color=cc.color(25,45,40);heading.x=20;close.x=-w/2+38;glyph.getComponent(cc.Label).string='‹';glyph.color=cc.color(25,45,40);var cg=close.getComponent(cc.Graphics);cg.clear();}
+ function showAccountDetail(title,text){
+  var detail=box(overlay,'account-notice-detail',0,0,w,h,[237,237,237,255],[237,237,237]);detail.zIndex=10;detail.addComponent(cc.BlockInputEvents);
+  var back=box(detail,'back',-w/2+36,h/2-40,52,52,[255,255,255,255],[255,255,255]);label(back,'back-text','‹',0,0,32,[30,50,46]);back.addComponent(cc.Button);back.on('click',function(){detail.destroy();});
+  var heading=messageText(detail,'detail-title',title,34,h/2-40,w-150,44,26,false);heading.color=cc.color(28,45,41);
+  var dv=new cc.Node('detail-view');detail.addChild(dv);dv.setAnchorPoint(.5,1);dv.setPosition(0,h/2-100);dv.setContentSize(w-64,h-140);dv.addComponent(cc.Mask);var dc=new cc.Node('detail-content');dv.addChild(dc);dc.setAnchorPoint(.5,1);dc.setContentSize(w-80,h-140);var ds=dv.addComponent(cc.ScrollView);ds.content=dc;ds.horizontal=false;ds.vertical=true;var body=messageText(dc,'detail-body',text,0,-40,w-90,70,24,true);body.color=cc.color(45,60,55);function resizeDetail(){dc.height=Math.max(dv.height,body.height+80);body.y=-40-body.height/2;}body.on(cc.Node.EventType.SIZE_CHANGED,resizeDetail);resizeDetail();
+ }
  function paintRoyalRow(node,cw,ch,kind){
   var g=node.getComponent(cc.Graphics)||node.addComponent(cc.Graphics);g.clear();
   var isCredit=kind==='credit',isAgent=kind==='agent';
+  if(accountOnly){g.fillColor=cc.color(255,255,255);g.roundRect(-cw/2,-ch/2,cw,ch,12);g.fill();return;}
   g.fillColor=isAgent?cc.color(24,52,92,255):isCredit?cc.color(18,64,62,255):cc.color(20,38,70,255);
   g.roundRect(-cw/2,-ch/2,cw,ch,12);g.fill();
   g.strokeColor=isAgent?cc.color(230,186,96,210):isCredit?cc.color(72,216,158,210):cc.color(92,126,174,140);
@@ -182,7 +193,7 @@ exports.openMessages=function(hall,accountOnly,parent){
    if(r.arrow)r.arrow.setPosition(view.width/2-24,0);
    y+=height+10;
   });
-  var contentHeight=Math.max(0,y+4),height=exports.messageHeight(contentHeight,rows.length,maxHeight);
+  var contentHeight=Math.max(0,y+4),height=accountOnly?maxHeight:exports.messageHeight(contentHeight,rows.length,maxHeight);
   if(height!==h){
    h=height;inbox.setContentSize(w,h);
    var ig=inbox.getComponent(cc.Graphics);if(ig){ig.clear();ig.fillColor=cc.color(14,25,48,255);ig.strokeColor=cc.color(230,186,96);ig.lineWidth=2.5;ig.roundRect(-w/2,-h/2,w,h,16);ig.fill();ig.stroke();}
@@ -200,6 +211,7 @@ exports.openMessages=function(hall,accountOnly,parent){
   var lines=exports.messageLines(subStr,textW/20);
   var sub=messageText(row,'body',subStr,textX,-14,textW,lines*28,20,true);
   sub.color=kind==='credit'?cc.color(214,252,236):cc.color(184,202,226);
+  if(accountOnly){title.color=cc.color(28,80,65);sub.color=cc.color(55,65,61);if(!onClick&&kind!=='notice')onClick=function(){showAccountDetail(titleStr,subStr);};}
   var arrow=onClick?messageText(row,'arrow','›',view.width/2-24,0,24,32,28,false):null;
   if(arrow)arrow.color=cc.color(238,198,112);
   var entry={node:row,icon:icon,title:title,sub:sub,arrow:arrow,textX:textX,kind:kind};
@@ -215,7 +227,7 @@ exports.openMessages=function(hall,accountOnly,parent){
  if(accountOnly&&!list.length)addRow('empty','¥',[83,132,177,255],'暂无账户变动','充值到账或金币回收完成后会在这里显示。','notice',null,false);
  list.forEach(function(m,i){
   var credit=/入账|到账|已完成|转入银行|充值成功/.test(m.text);
-  addRow('message-'+i,credit?'¥':'讯',credit?[28,168,116,255]:[54,116,196,255],credit?(m.text.indexOf('金币回收已完成：')===0?'金币回收提醒':'充值到账提醒'):'系统公告',m.text,credit?'credit':'notice',null,false);
+  addRow('message-'+i,credit?'¥':'讯',credit?[28,168,116,255]:[54,116,196,255],credit?(m.text.indexOf('金币回收已完成：')===0?'金币回收提醒':'充值到账提醒'):'系统公告',(m.time?new Date(m.time).toLocaleString()+'\n':'')+m.text,credit?'credit':'notice',null,false);
  });
  arrange();
  // 1. Live flash-recharge completed notices

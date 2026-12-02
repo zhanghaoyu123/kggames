@@ -34,3 +34,27 @@ def static_relative(path):
     if any(part in ('.', '..') for part in decoded.split('/')) or re.search('%2f', path, re.I):
         raise ValueError('Invalid static path')
     return decoded.lstrip('/') or 'index.html'
+
+
+def patch_chat_layout(text):
+    """Patch only recognized RootViewController hooks; idempotent across repeated prepares."""
+    if 'KGApplyChatInsets(self);' in text:
+        return text
+    if '@implementation RootViewController' not in text:
+        raise ValueError('Unknown RootViewController chat layout template')
+    status = r'(-\s*\(BOOL\)\s*prefersStatusBarHidden\s*\{)\s*return (?:YES|NO);'
+    text, count = re.subn(status, r'\1\n    return !KGChatVisible();', text)
+    if 'prefersStatusBarHidden' in text and count != 1:
+        raise ValueError('Unknown existing status-bar hook')
+    methods = '' if count else '\n- (BOOL)prefersStatusBarHidden { return !KGChatVisible(); }\n'
+    if 'preferredStatusBarStyle' not in text:
+        methods += '- (UIStatusBarStyle)preferredStatusBarStyle { return UIStatusBarStyleDarkContent; }\n'
+    for name in ['viewDidLayoutSubviews', 'viewSafeAreaInsetsDidChange']:
+        if name in text:
+            hook = '[super ' + name + '];'
+            if hook not in text:
+                raise ValueError('Unknown existing lifecycle hook: ' + name)
+            text = text.replace(hook, hook + '\n    KGApplyChatInsets(self);', 1)
+        else:
+            methods += '- (void)' + name + ' { [super ' + name + ']; KGApplyChatInsets(self); }\n'
+    return text.replace('@implementation RootViewController', '@implementation RootViewController\n' + methods, 1)

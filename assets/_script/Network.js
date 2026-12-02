@@ -63,6 +63,7 @@ var exp_NetWork = function () {
     n && gUI.enableMask(e, true);
     $Events.ExLogEvent[e] || console.log(e, t);
     var o = this.socket.send(e, t);
+    if(n&&!o)gUI.enableMask(e,false);
     gConfig.contorlTets && (gPlayer.finalSend = {
       type: e,
       data: t
@@ -94,34 +95,28 @@ var exp_NetWork = function () {
     console.log("切换到后台");
     this.socket;
   };
+  _ctor.prototype._clearConnectionHint = function () {
+    if(this._connectionMaskTimer){clearTimeout(this._connectionMaskTimer);this._connectionMaskTimer=null;}
+  };
+  _ctor.prototype._scheduleConnectionHint = function (message) {
+    var self=this;this._clearConnectionHint();
+    this._connectionMaskTimer=setTimeout(function(){self._connectionMaskTimer=null;gUI.showMask(message);},700);
+  };
   _ctor.prototype.onStateCall = function (e) {
-    this._kgAuthenticatedSocket = null;
-    var t = this;
-    console.log(e);
-    if (!(e == $NetInterface.NetWorkState.CLOSED)) {
-      if (e == $NetInterface.NetWorkState.CLOSEDING) {
-        gUI.showMask("网路繁忙...");
-      } else if (e == $NetInterface.NetWorkState.CONNECTING) {
-        gUI.showMask("网路繁忙...");
-      } else if (e == $NetInterface.NetWorkState.CONNECTSUCCESS || e == $NetInterface.NetWorkState.RECONNECTSUCCESS) {
-        this.send($Events.GameEvent.CONNECT, {
-          token: gPlayer.getInfo("token")
-        }, true);
-      } else {
-        e == $NetInterface.NetWorkState.RECONNECT || e == $NetInterface.NetWorkState.RECONNECTFAIL && (gUI.hideMask(), gUI.showConfrim({
-          content: "网络连接失败, 请检查网络后重试",
-          sure: function () {
-            if (gPlayer.getPos() != $PlayerInfoMgr.PlayerPos.login) {
-              t.rejectReconnect();
-              t.close();
-              gUI.clearLayer();
-              gUI.showLayer(gConfig.layer.login, false);
-            }
-          }
-        }));
-      }
+    this._kgAuthenticatedSocket = null;this._clearConnectionHint();
+    var states=$NetInterface.NetWorkState,self=this;
+    if(e===states.CONNECTING)this._scheduleConnectionHint("正在连接游戏服务器…");
+    else if(e===states.CONNECTSUCCESS||e===states.RECONNECTSUCCESS){
+      this._scheduleConnectionHint("正在验证登录，请稍候…");
+      this.send($Events.GameEvent.CONNECT,{token:gPlayer.getInfo("token")},false);
+    }else if(e===states.CLOSEDING||e===states.CLOSED)gUI.hideMask();
+    else if(e===states.RECONNECT)this._scheduleConnectionHint("连接已中断，正在重新连接…");
+    else if(e===states.RECONNECTFAIL){
+      gUI.hideMask();gUI.showConfrim({content:"连接暂时不可用，请检查网络后重新登录。",sure:function(){
+        self.rejectReconnect();self.close();if(gPlayer.getPos()!==$PlayerInfoMgr.PlayerPos.login){gUI.clearLayer();gUI.showLayer(gConfig.layer.login,false);}
+      }});
     }
-    gEvent.emit($Events.GameEvent.SOCKET_STATE, e);
+    gEvent.emit($Events.GameEvent.SOCKET_STATE,e);
   };
   _ctor.prototype.onMessageCall = function (e) {
     var t = $Events.GameEvent;
@@ -136,6 +131,7 @@ var exp_NetWork = function () {
         gUI.enableMask(t.OTHER_GAME_QUIT, false);
         GameRecoveryView.apply(gPlayer, e.data);
       } else if (n == t.CONNECT) {
+        this._clearConnectionHint();
         gUI.hideMask();
         gPlayer.setInfo("gameRecovery", null);
         gPlayer.updateAllInfo(e.data);
@@ -185,6 +181,7 @@ var exp_NetWork = function () {
             });
             break;
           case s.tip:
+            if(typeof e.data.info!=="string"||!e.data.info.trim())break;
             gUI.showConfrim({
               content: e.data.info,
               sure: function () {

@@ -1,7 +1,7 @@
 """Patch a generated Creator 2.4.3 iOS project, stopping on unknown templates."""
 from pathlib import Path
 import argparse, json, plistlib, re, shutil, subprocess
-from ios_tools import output_path, patch_orientation
+from ios_tools import output_path, patch_orientation, patch_chat_layout
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -64,13 +64,14 @@ def prepare(export, full_bundle=False):
     if not full_bundle:
         strip_subgame_bundles(export)
     controller = native / 'ios/RootViewController.mm'
-    controller.write_text(patch_orientation(controller.read_text('utf-8')), encoding='utf-8')
+    controller.write_text(patch_chat_layout(patch_orientation(controller.read_text('utf-8'))), encoding='utf-8')
     shutil.copytree(ROOT / 'ios/native', native / 'ios/KG', dirs_exist_ok=True)
     # RootViewController imports a header from the sibling KG directory through target search paths.
     info = native / 'ios/Info.plist'
     data = plistlib.loads(info.read_bytes())
     data.update(CFBundleIdentifier='$(PRODUCT_BUNDLE_IDENTIFIER)', CFBundleDisplayName='KG横版',
-                CFBundleShortVersionString='0.0.3', CFBundleVersion='300',
+                CFBundleShortVersionString='0.1.0', CFBundleVersion='173',
+                UIViewControllerBasedStatusBarAppearance=True,
                 NSPhotoLibraryAddUsageDescription='保存游戏分享图片到相册',
                 NSMicrophoneUsageDescription='在客服中发送语音消息',
                 NSPhotoLibraryUsageDescription='在客服中选择要发送的图片',

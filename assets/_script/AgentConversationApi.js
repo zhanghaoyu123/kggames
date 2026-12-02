@@ -132,9 +132,9 @@ AgentConversationApi.prototype.uploadPaymentProof=function(input){
 };
 AgentConversationApi.prototype.choosePaymentProof=function(source){
  source=source===undefined?'gallery':source;if(['gallery','camera'].indexOf(source)<0)return Promise.reject(failure('INVALID_IMAGE_SOURCE'));var self=this;if(this._proofChoice)return this._proofChoiceSource===source?this._proofChoice:Promise.reject(failure('PICKER_BUSY'));this._proofChoiceSource=source;
- if(this._dead||typeof cc==='undefined'||!cc.sys.isNative||cc.sys.os!==cc.sys.OS_ANDROID||typeof jsb==='undefined'||!jsb.reflection)return Promise.reject(failure('PICKER_UNAVAILABLE'));
+ if(this._dead||typeof cc==='undefined'||!cc.sys.isNative||(cc.sys.os!==cc.sys.OS_ANDROID&&cc.sys.os!==cc.sys.OS_IOS)||typeof jsb==='undefined'||!jsb.reflection)return Promise.reject(failure('PICKER_UNAVAILABLE'));
  var token='';for(var i=0;i<32;i++)token+=Math.floor(Math.random()*16).toString(16);var type='org/cocos2dx/javascript/PaymentProofPicker',timer=null,finished=false,deadline=Date.now()+300000,processingDeadline=null,uid=typeof gPlayer!=='undefined'?String(gPlayer.getInfo('uid')||''):'';
- function reflect(method,signature,value){return jsb.reflection.callStaticMethod(type,method,signature,value);}
+ function reflect(method,signature,value){if(cc.sys.os===cc.sys.OS_IOS)return jsb.reflection.callStaticMethod('KGPaymentProofPicker',method+':',value);return jsb.reflection.callStaticMethod(type,method,signature,value);}
  this._proofChoice=new Promise(function(resolve,reject){
   function finish(error,image){if(finished)return;finished=true;if(timer!==null)self.clearTimeout(timer);self._proofChoice=null;self._proofChoiceSource=null;self._cancelProofChoice=null;try{reflect('cancel','(Ljava/lang/String;)V',token);}catch(ignore){}if(error)reject(error);else resolve(image);}
   self._cancelProofChoice=function(){finish(failure('DESTROYED'));};

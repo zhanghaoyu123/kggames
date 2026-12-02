@@ -26,7 +26,11 @@ var exp_ConfirmBox = function (e) {
     this.sureCall = e.sure;
     this.cancelCall = e.cancel;
     this.title.string = e.title || (/退出/.test(e.content || "") ? "退出游戏" : "温馨提示");
-    this.content.string = e.content;
+    this.content.string = typeof e.content === "string" && e.content.trim() ? e.content : "操作未完成，请返回大厅后重试。";
+    this.content.font = null;
+    this.content.fontFamily = "Arial";
+    this.content.node.active = true;
+    this.content.node.opacity = 255;
     this.sureBtn.node.active = Boolean(this.sureCall);
     this.cancelBtn.node.active = Boolean(this.cancelCall);
   };
